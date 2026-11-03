@@ -1,0 +1,57 @@
+# Local QA override: central node + SFTP for 0.7.0 aggregate ingest testing.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.central-qa.yml --env-file .env.central-qa up -d --build
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_cron
+      - -c
+      - cron.database_name=heart360tk_database
+      - -c
+      - app.is_central_node=true
+    volumes:
+      - pgdata_central_qa:/var/lib/postgresql/data
+      - ./pg_init_scripts:/docker-entrypoint-initdb.d:ro
+      - ./data:/var/lib/postgresql/import:ro
+
+  sftp:
+    image: atmoz/sftp:latest
+    container_name: h360tk-sftp
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    volumes:
+      - ./sftp_config/users.conf:/etc/sftp/users.conf:ro
+      - ./data/sftp-upload:/home/h360tk_sftp/upload
+
+  importer:
+    depends_on:
+      - postgres
+      - sftp
+    environment:
+      - IMPORT_CRON=${IMPORT_CRON}
+      - IMPORT_AGGREGATE_DATA=${IMPORT_AGGREGATE_DATA}
+      - IMPORT_FOLDER_PATH=${IMPORT_FOLDER_PATH}
+      - IMPORT_PROTOCOL=${IMPORT_PROTOCOL}
+      - SFTP_HOST=${SFTP_HOST}
+      - SFTP_PORT=${SFTP_PORT}
+      - SFTP_USER=${SFTP_USER}
+      - SFTP_PASSWORD=${SFTP_PASSWORD}
+      - SFTP_TIMEOUT=${SFTP_TIMEOUT}
+      - POSTGRES_HOST=${POSTGRES_HOST}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+
+  # Leaf-only services are not needed for central aggregate ingest QA.
+  exporter:
+    profiles: ["leaf"]
+  filebrowser:
+    profiles: ["leaf"]
+  file-processor:
+    profiles: ["leaf"]
+
+volumes:
+  pgdata_central_qa:
+  pgadmin_data:

@@ -1,0 +1,6 @@
+cd /upload
+ls -l
+put staging_test_tony.zip staging_test_tony.zip.tmp
+rename staging_test_tony.zip.tmp staging_test_tony.zip
+ls -l
+bye

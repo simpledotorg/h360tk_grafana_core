@@ -1,0 +1,1309 @@
+[
+  {
+    "id": "B1",
+    "title": "v2 single source leaf_node_1",
+    "zips": [
+      "leaf_node_1.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 0,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 4,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "B2",
+    "title": "v2 two sources leaf_node_1 + leaf_node_2",
+    "zips": [
+      "leaf_node_1.zip",
+      "leaf_node_2.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 4,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 7,
+      "patients_under_care": 20
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      },
+      {
+        "source_key": "leaf_node_2",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "B3",
+    "title": "v2 bantul geography",
+    "zips": [
+      "bantul.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 7,
+      "patients_under_care": 20
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 35
+    },
+    "logs": [
+      {
+        "source_key": "bantul",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E35",
+    "title": "Empty SFTP folder",
+    "zips": [],
+    "expect": "fail",
+    "notes": "nothing to import | no new logs",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 35
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 35
+    },
+    "logs": [],
+    "result": "PASS"
+  },
+  {
+    "id": "SEED",
+    "title": "Seed good data before invalid-only",
+    "zips": [
+      "leaf_node_1.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 35
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E36",
+    "title": "All zips invalid \u2014 prior data retained",
+    "zips": [
+      "not_a_zip.zip"
+    ],
+    "expect": "fail",
+    "notes": "expect org_units stay ~{'org_units': 18, 'patients_under_care': 10}",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "not_a_zip",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for not_a_zip.zip: not a valid ZIP archive"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E37",
+    "title": "One invalid + one valid",
+    "zips": [
+      "not_a_zip.zip",
+      "leaf_node_1.zip"
+    ],
+    "expect": "mixed",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "not_a_zip",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for not_a_zip.zip: not a valid ZIP archive"
+      },
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E1",
+    "title": "Not a zip",
+    "zips": [
+      "not_a_zip.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "not_a_zip",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for not_a_zip.zip: not a valid ZIP archive"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E2",
+    "title": "Missing metadata.json",
+    "zips": [
+      "err_no_metadata.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "err_no_metadata",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_no_metadata.zip: metadata.json is missing"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E3",
+    "title": "metadata.json not JSON",
+    "zips": [
+      "err_bad_json.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "err_bad_json",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_bad_json.zip: metadata.json could not be parsed: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E4",
+    "title": "Blank source_key",
+    "zips": [
+      "err_blank_source.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "err_blank_source",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_blank_source.zip: metadata.json is missing source_key"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E5",
+    "title": "Filename != source_key",
+    "zips": [
+      "leaf_node_1_as_v2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for leaf_node_1_as_v2.zip: zip file name 'leaf_node_1_as_v2.zip' does not match source_key 'leaf_node_1'; name the file leaf_node_1.zip"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E6",
+    "title": "Missing import_export_version",
+    "zips": [
+      "err_no_version.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "err_no_version",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_no_version.zip: metadata.json is missing import_export_version"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E7",
+    "title": "Version not whole number",
+    "zips": [
+      "err_version_two.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "err_version_two",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_version_two.zip: metadata.json import_export_version 'two' is not a whole number"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E8",
+    "title": "Unsupported version 3",
+    "zips": [
+      "err_version_3.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_version_3",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Unsupported import_export_version: 3"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E9",
+    "title": "Indicators file with version 1",
+    "zips": [
+      "err_v1_with_indicators.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_v1_with_indicators",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_v1_with_indicators.zip: heart360_merged_indicators.csv is a version 2 file but metadata.json has import_export_version 1; set it to 2"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E10",
+    "title": "Empty CSV only headers",
+    "zips": [
+      "err_empty_csv.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_empty_csv",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Validation failed for err_empty_csv.zip: no CSV files contain any data rows"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E11",
+    "title": "Missing indicators file",
+    "zips": [
+      "err_no_indicators.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_no_indicators",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv not found in zip"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E12",
+    "title": "Missing orgunit.csv",
+    "zips": [
+      "err_no_orgunit.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_no_orgunit",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "orgunit.csv not found in zip"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E13",
+    "title": "orgunit missing columns",
+    "zips": [
+      "err_orgunit_cols.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_orgunit_cols",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "orgunit.csv is missing column(s): name, level"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E14",
+    "title": "Blank org unit name",
+    "zips": [
+      "err_blank_name.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_blank_name",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "orgunit.csv has 1 org unit(s) with an empty name (line 2); every org unit needs a name"
+      },
+      {
+        "source_key": "err_blank_name",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "orgunit.csv has 1 org unit(s) with an empty name (line 2); every org unit needs a name"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E15",
+    "title": "Non-numeric org unit fields",
+    "zips": [
+      "err_non_numeric_ou.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_non_numeric_ou",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "orgunit.csv has 2 problem(s): id 'A' is not a whole number (line 2); level 'x' is not a whole number (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E16",
+    "title": "Indicators missing columns",
+    "zips": [
+      "err_ind_cols.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_ind_cols",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv is missing column(s): ref_month, org_unit_id, indicator_key, value"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E17",
+    "title": "Unknown indicator_key",
+    "zips": [
+      "err_unknown_key.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_unknown_key",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): unknown indicator_key 'totally_fake_indicator' (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E18",
+    "title": "Shared column without prefix",
+    "zips": [
+      "err_shared_key.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_shared_key",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): indicator_key 'nb_patients_under_care' is in several datasets, use one of: patients_category.nb_patients_under_care, patients_under_care.nb_patients_under_care, dm_patients_catagory.nb_patients_under_care (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E19",
+    "title": "Bad ref_month format",
+    "zips": [
+      "err_bad_month.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_bad_month",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): ref_month '2026/01/01' must be a valid YYYY-MM-DD date (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E20",
+    "title": "ref_month not 1st of month",
+    "zips": [
+      "err_month_not_first.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_month_not_first",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): ref_month '2026-10-15' must be the first day of the month (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E21",
+    "title": "org_unit_id not in orgunit",
+    "zips": [
+      "err_unknown_org.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_unknown_org",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): org_unit_id 99 is not in orgunit.csv (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E22",
+    "title": "value not integer",
+    "zips": [
+      "err_bad_value.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_bad_value",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): value '9.5' is not a whole number (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E23",
+    "title": "Negative value",
+    "zips": [
+      "err_neg_value.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_neg_value",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): value -3 is negative (line 2)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E24a",
+    "title": "Repeated key same value",
+    "zips": [
+      "err_repeat_same.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_repeat_same",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): patients_under_care.nb_patients_under_care for org unit 4 in 2026-01 is repeated (line 2, 3)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E24b",
+    "title": "Repeated key conflicting values",
+    "zips": [
+      "err_repeat_conflict.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "logs": [
+      {
+        "source_key": "err_repeat_conflict",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "heart360_merged_indicators.csv has 1 problem(s): patients_under_care.nb_patients_under_care for org unit 4 in 2026-01 has values 9 and 11 (line 2, 3)"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E34a",
+    "title": "Seed leaf_node_1 for conflict",
+    "zips": [
+      "leaf_node_1.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 0
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E34",
+    "title": "Mapping conflict two leaves same central OU",
+    "zips": [
+      "leaf_node_1.zip",
+      "case31_conflict.zip"
+    ],
+    "expect": "mixed",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "case31_conflict",
+        "log_type": "leaf_node",
+        "status": "failed",
+        "error": "Mapping conflict: \"Level 4\" (central id 4) is already used by leaf_node_1 (its org unit id 4). Use a different name or id for your org unit \"Level 4\" (id 4) for mapping on central."
+      },
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E26",
+    "title": "Invalid mapping YAML",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml is not valid YAML: while parsing a flow sequence"
+      },
+      {
+        "source_key": "  in \"/config/orgunit_mapping/mapping.yaml\", line 1, column 7",
+        "log_type": "",
+        "status": "",
+        "error": ""
+      },
+      {
+        "source_key": "expected ',' or ']', but got '<stream end>'",
+        "log_type": "",
+        "status": "",
+        "error": ""
+      },
+      {
+        "source_key": "  in \"/config/orgunit_mapping/mapping.yaml\", line 2, column 1",
+        "log_type": "",
+        "status": "",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E27",
+    "title": "mappings not a list",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: 'leaf_node_2.mappings' must be a list"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E28",
+    "title": "Both source selectors",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[1] sets sourceOrgUnitId and sourceOrgUnitName \u2014 exactly one of sourceOrgUnitId or sourceOrgUnitName is required"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E28b",
+    "title": "Neither source selector",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[1] sets neither \u2014 exactly one of sourceOrgUnitId or sourceOrgUnitName is required"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E29",
+    "title": "No target fields",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[1] sets none of targetOrgUnitId, targetOrgUnitName or targetOrgUnitHierarchy \u2014 at least one is required"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E30",
+    "title": "Non-numeric source id",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[1] has a non-numeric sourceOrgUnitId 'abc'"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E31",
+    "title": "Blank name in hierarchy",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[1] has a blank entry in targetOrgUnitHierarchy"
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E39",
+    "title": "Hierarchy-only mapping rule",
+    "zips": [
+      "err_hier_only_src.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 18,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 21,
+      "patients_under_care": 1
+    },
+    "logs": [
+      {
+        "source_key": "err_hier_only_src",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "SEED2",
+    "title": "Seed for pause",
+    "zips": [
+      "leaf_node_1.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "before": {
+      "org_units": 21,
+      "patients_under_care": 1
+    },
+    "after": {
+      "org_units": 21,
+      "patients_under_care": 10
+    },
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E38",
+    "title": "Paused source skipped",
+    "zips": [
+      "leaf_node_1.zip"
+    ],
+    "expect": "fail",
+    "notes": "paused should skip | no new logs",
+    "before": {
+      "org_units": 21,
+      "patients_under_care": 10
+    },
+    "after": {
+      "org_units": 21,
+      "patients_under_care": 10
+    },
+    "logs": [],
+    "result": "PASS"
+  },
+  {
+    "id": "B4",
+    "title": "v2 leaf_node_1 + leaf_node_1_v2 (unique names)",
+    "zips": [
+      "leaf_node_1.zip",
+      "leaf_node_1_v2.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "leaf_node_1",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      },
+      {
+        "source_key": "leaf_node_1_v2",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": ""
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  },
+  {
+    "id": "E25",
+    "title": "All indicator rows skipped (warning)",
+    "zips": [
+      "err_all_skipped.zip"
+    ],
+    "expect": "warning_ok",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "err_all_skipped",
+        "log_type": "leaf_node",
+        "status": "success",
+        "error": "No indicator data in heart360_merged_indicators.csv: org units were imported but no numbers (2 row(s) without org unit or value skipped)"
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  },
+  {
+    "id": "E32",
+    "title": "Hierarchy loop in mapping",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings: targetOrgUnitHierarchy entries place these rules under each other in a loop: mappings[1] ('A') -> mappings[2] ('B') -> mappings[1] ('A') \u2014 list the full chain from the top level in one of them"
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  },
+  {
+    "id": "E33",
+    "title": "Same name placed in two positions",
+    "zips": [
+      "leaf_node_2.zip"
+    ],
+    "expect": "fail",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "Mapping file",
+        "log_type": "infrastructure",
+        "status": "failed",
+        "error": "/config/orgunit_mapping/mapping.yaml: leaf_node_2.mappings[3] starts targetOrgUnitHierarchy at 'Ambiguous', which rules place in more than one position (ParentA > Ambiguous by mappings[1] ('Ambiguous'); ParentB > Ambiguous by mappings[2] ('Ambiguous')) \u2014 list the full chain from the top level"
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  },
+  {
+    "id": "B5",
+    "title": "v1 leaf_node_1_v1 (unique names, full columns)",
+    "zips": [
+      "leaf_node_1_v1.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "leaf_node_1_v1",
+        "status": "success",
+        "error": "",
+        "log_type": "leaf_node"
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  },
+  {
+    "id": "B6",
+    "title": "v1 + v2 together",
+    "zips": [
+      "leaf_node_1_v1.zip",
+      "bantul.zip"
+    ],
+    "expect": "success",
+    "notes": "",
+    "logs": [
+      {
+        "source_key": "bantul",
+        "status": "success",
+        "error": "",
+        "log_type": "leaf_node"
+      },
+      {
+        "source_key": "leaf_node_1_v1",
+        "status": "success",
+        "error": "",
+        "log_type": "leaf_node"
+      }
+    ],
+    "result": "PASS",
+    "before": {},
+    "after": {}
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "import_export_version": 2,
+  "source_key": "staging_test_tony",
+  "source_h360tk_version": "0.7.0",
+  "generated_at": "2026-11-19 07:35:20 UTC",
+  "generated_at_epoch": 1795073720,
+  "generation_duration_seconds": 0.1,
+  "facility_count": 1,
+  "patient_count": 42
+}
