@@ -192,7 +192,7 @@ def generate_csvs(conn):
 
     cur = conn.cursor()
     try:
-        csv_path = os.path.join(tmp_dir, 'heart360_merged_indicators.csv')
+        csv_path = os.path.join(tmp_dir, 'indicators.csv')
         with open(csv_path, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
             writer.writerow(['ref_month', 'org_unit_id', 'indicator_key', 'value'])
@@ -265,7 +265,7 @@ def generate_csvs(conn):
 
         orgunit_path = os.path.join(tmp_dir, 'orgunit.csv')
         cur.execute(
-            'SELECT id, name, level, parent_id, org_unit_code FROM heart360tk_schema.org_units ORDER BY level, id'
+            'SELECT id, name, level, parent_id FROM heart360tk_schema.org_units ORDER BY level, id'
         )
         rows = cur.fetchall()
         col_names = [desc[0] for desc in cur.description]
