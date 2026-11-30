@@ -43,7 +43,7 @@ You need **Power BI Desktop** (free, from the Microsoft Store).
 
 1. Get the branch `h360-426-kca1bm` of `simpledotorg/h360tk_grafana_core`. On GitHub: *Code > Download ZIP* for that branch, or use `git clone`.
 2. Double-click `india-powerbi/NPNCD-Rajasthan.pbip`. If Desktop asks, turn on *File > Options > Preview features > Power BI Project (.pbip)* and restart.
-3. Go to *Home > Transform data > Edit parameters*. Set **DataFolder** to the full path of the `india-powerbi\sample-data` folder, for example `C:\Users\you\Downloads\h360tk_grafana_core\india-powerbi\sample-data`. Choose **OK**, then **Refresh**.
+3. Upload the `india-powerbi/sample-data` folder to SharePoint or OneDrive for Business, in a folder whose path contains `NPNCD`. Then go to *Home > Transform data > Edit parameters*. Set **SharePointSite** to the site URL and **SharePointFolder** to `NPNCD`. Choose **OK**, sign in with your organisational account, then **Refresh**. (The model reads only from SharePoint, so it no longer reads a local folder.)
 4. **Smoke test.** Check three numbers against Grafana:
    - Overview, HTN % Screening: **52.8%**
    - Overview, composite score for Ajmer: **57.4**
@@ -62,13 +62,10 @@ The browser can't open a `.pbip` file. It can load this project straight from Gi
 2. **Connect the workspace to GitHub.**
    - Open the workspace and go to *Workspace settings > Git integration*.
    - Connect GitHub with a personal access token that can read `simpledotorg/h360tk_grafana_core`.
-   - Choose branch `h360-426-kca1bm` and folder `india-powerbi`, then **Connect and sync**. The `NPNCD-Rajasthan` semantic model and report appear in the workspace.
+   - Choose branch `h360-426-powerbi-sharepoint` and folder `india-powerbi`, then **Connect and sync**. The `NPNCD-Rajasthan` semantic model and report appear in the workspace.
 3. **Point the model at the data.**
    - Open the semantic model and go to *Settings > Parameters*.
-   - Set **SharePointSite**, for example `https://<tenant>.sharepoint.com/sites/<site>`.
-   - Set **SharePointFolder** to text in the folder path, such as the folder name you uploaded.
-   - Leave DataFolder as it is.
-4. *Settings > Data source credentials*: sign in with **OAuth2**. Then **Refresh now**, and set a scheduled refresh if you want one.
+   - Set **SharePointSite**, for example `https://<tenant>.sharepoint.com/sites/<site>`. The default is a placeholder and will not load.
+   - Set **SharePointFolder** to text in the folder path, such as the folder name you uploaded (default `NPNCD`).
+4. *Settings > Data source credentials*: sign in with **OAuth2**. Then **Refresh now**, and set a scheduled refresh if you want one. The model reads only from SharePoint, so no gateway is needed.
 5. **Open the report and Share it.** That gives you the link to send.
-
-If the refresh asks for a gateway because of the local-folder option, tell the RTSL data team or Claude. A SharePoint-only copy of the model can be generated.

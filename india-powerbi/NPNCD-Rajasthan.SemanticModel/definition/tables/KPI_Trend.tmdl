@@ -1,10 +1,10 @@
 table KPI_Trend
-	lineageTag: 7c460218-e75f-5268-88ce-0cef823e3467
+	lineageTag: 41cd025a-68af-583b-bbf8-d6bc07651dd0
 
 	column Month
 		dataType: dateTime
 		formatString: mmm yyyy
-		lineageTag: 45a63f77-3617-52bf-9979-942c623d1fc3
+		lineageTag: 7c460218-e75f-5268-88ce-0cef823e3467
 		summarizeBy: none
 		sourceColumn: Month
 
@@ -12,7 +12,7 @@ table KPI_Trend
 
 	column District
 		dataType: string
-		lineageTag: edf4194f-4c6a-5d23-9ace-c5364b6bf4eb
+		lineageTag: 45a63f77-3617-52bf-9979-942c623d1fc3
 		summarizeBy: none
 		sourceColumn: District
 
@@ -21,7 +21,7 @@ table KPI_Trend
 	column DistrictKey
 		dataType: string
 		isHidden
-		lineageTag: 61c63677-baae-5cef-9b8e-33ebf4ac8421
+		lineageTag: edf4194f-4c6a-5d23-9ace-c5364b6bf4eb
 		summarizeBy: none
 		sourceColumn: DistrictKey
 
@@ -30,7 +30,7 @@ table KPI_Trend
 	column diagnosed_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 4cb3ced1-1d28-508a-a1cd-42029f582056
+		lineageTag: 61c63677-baae-5cef-9b8e-33ebf4ac8421
 		summarizeBy: sum
 		sourceColumn: diagnosed_htn
 
@@ -39,7 +39,7 @@ table KPI_Trend
 	column under_treatment_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: c35c930a-9494-5ad9-88e7-48b88dbce86c
+		lineageTag: 4cb3ced1-1d28-508a-a1cd-42029f582056
 		summarizeBy: sum
 		sourceColumn: under_treatment_htn
 
@@ -48,7 +48,7 @@ table KPI_Trend
 	column followup_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 79ac8b93-c1d0-51d3-b5e6-03dc4865b110
+		lineageTag: c35c930a-9494-5ad9-88e7-48b88dbce86c
 		summarizeBy: sum
 		sourceColumn: followup_htn
 
@@ -57,7 +57,7 @@ table KPI_Trend
 	column control_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 0df4b8c6-716b-5ba7-9ba8-e6e640102c69
+		lineageTag: 79ac8b93-c1d0-51d3-b5e6-03dc4865b110
 		summarizeBy: sum
 		sourceColumn: control_htn
 
@@ -66,7 +66,7 @@ table KPI_Trend
 	column diagnosed_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 528be218-de80-5fd6-8321-25a8c15ece6c
+		lineageTag: 0df4b8c6-716b-5ba7-9ba8-e6e640102c69
 		summarizeBy: sum
 		sourceColumn: diagnosed_dm
 
@@ -75,7 +75,7 @@ table KPI_Trend
 	column under_treatment_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 713c67e9-3e8a-54f9-8e57-2a94e9a115ff
+		lineageTag: 528be218-de80-5fd6-8321-25a8c15ece6c
 		summarizeBy: sum
 		sourceColumn: under_treatment_dm
 
@@ -84,7 +84,7 @@ table KPI_Trend
 	column followup_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: aa1da3dc-1ddc-52d2-aa91-16066e7f40b2
+		lineageTag: 713c67e9-3e8a-54f9-8e57-2a94e9a115ff
 		summarizeBy: sum
 		sourceColumn: followup_dm
 
@@ -93,7 +93,7 @@ table KPI_Trend
 	column control_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: f087ae6f-be7b-5a84-a953-66e424a97708
+		lineageTag: aa1da3dc-1ddc-52d2-aa91-16066e7f40b2
 		summarizeBy: sum
 		sourceColumn: control_dm
 

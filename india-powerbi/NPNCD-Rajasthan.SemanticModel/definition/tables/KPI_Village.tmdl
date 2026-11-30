@@ -1,9 +1,9 @@
 table KPI_Village
-	lineageTag: bf10a315-8f00-5506-83bd-78b2fdb296b7
+	lineageTag: c085ed56-2cef-5bc0-b4b4-14cc7f6ab38c
 
 	column District
 		dataType: string
-		lineageTag: 2207f876-8511-5e59-9c65-0bee2cd9d37b
+		lineageTag: bf10a315-8f00-5506-83bd-78b2fdb296b7
 		summarizeBy: none
 		sourceColumn: District
 
@@ -11,7 +11,7 @@ table KPI_Village
 
 	column Block
 		dataType: string
-		lineageTag: fecc02f5-1438-581d-8447-1e5e74614df3
+		lineageTag: 2207f876-8511-5e59-9c65-0bee2cd9d37b
 		summarizeBy: none
 		sourceColumn: Block
 
@@ -19,7 +19,7 @@ table KPI_Village
 
 	column PHC
 		dataType: string
-		lineageTag: f8284c66-f9da-5d46-89a4-eb87caa8d4f4
+		lineageTag: fecc02f5-1438-581d-8447-1e5e74614df3
 		summarizeBy: none
 		sourceColumn: PHC
 
@@ -27,7 +27,7 @@ table KPI_Village
 
 	column Subcenter
 		dataType: string
-		lineageTag: 900641ed-85a6-5b6d-9296-fa262e69f4a7
+		lineageTag: f8284c66-f9da-5d46-89a4-eb87caa8d4f4
 		summarizeBy: none
 		sourceColumn: Subcenter
 
@@ -35,7 +35,7 @@ table KPI_Village
 
 	column Village
 		dataType: string
-		lineageTag: 0fcae611-72e7-556a-bbb7-ac9bc06dd3a3
+		lineageTag: 900641ed-85a6-5b6d-9296-fa262e69f4a7
 		summarizeBy: none
 		sourceColumn: Village
 
@@ -44,7 +44,7 @@ table KPI_Village
 	column enrolled
 		dataType: int64
 		formatString: #,0
-		lineageTag: 18ab9882-abfc-5d5d-a148-1b0417ecec28
+		lineageTag: 0fcae611-72e7-556a-bbb7-ac9bc06dd3a3
 		summarizeBy: sum
 		sourceColumn: enrolled
 
@@ -53,7 +53,7 @@ table KPI_Village
 	column enrolled_over_30
 		dataType: int64
 		formatString: #,0
-		lineageTag: fe6d15e5-aa1e-50d5-98c7-d29d9fede42e
+		lineageTag: 18ab9882-abfc-5d5d-a148-1b0417ecec28
 		summarizeBy: sum
 		sourceColumn: enrolled_over_30
 
@@ -62,7 +62,7 @@ table KPI_Village
 	column cbac
 		dataType: int64
 		formatString: #,0
-		lineageTag: 403cf9bf-9190-5530-980c-3a6b35519b53
+		lineageTag: fe6d15e5-aa1e-50d5-98c7-d29d9fede42e
 		summarizeBy: sum
 		sourceColumn: cbac
 
@@ -71,7 +71,7 @@ table KPI_Village
 	column screened_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 03655ab0-6847-55f0-bd73-ab6e7d923133
+		lineageTag: 403cf9bf-9190-5530-980c-3a6b35519b53
 		summarizeBy: sum
 		sourceColumn: screened_htn
 
@@ -80,7 +80,7 @@ table KPI_Village
 	column rescreened_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 94719899-e8ca-5e3a-8273-881ab7657614
+		lineageTag: 03655ab0-6847-55f0-bd73-ab6e7d923133
 		summarizeBy: sum
 		sourceColumn: rescreened_htn
 
@@ -89,7 +89,7 @@ table KPI_Village
 	column referred_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: cc183ba8-c36b-5e0b-9fdb-d48a3f0f24d1
+		lineageTag: 94719899-e8ca-5e3a-8273-881ab7657614
 		summarizeBy: sum
 		sourceColumn: referred_htn
 
@@ -98,7 +98,7 @@ table KPI_Village
 	column examined_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 402ab1c6-507c-588c-898f-84cf3becc3ec
+		lineageTag: cc183ba8-c36b-5e0b-9fdb-d48a3f0f24d1
 		summarizeBy: sum
 		sourceColumn: examined_htn
 
@@ -107,7 +107,7 @@ table KPI_Village
 	column diagnosed_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 65aa6add-7e83-5f66-aafa-712d8989b372
+		lineageTag: 402ab1c6-507c-588c-898f-84cf3becc3ec
 		summarizeBy: sum
 		sourceColumn: diagnosed_htn
 
@@ -116,7 +116,7 @@ table KPI_Village
 	column under_treatment_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: 2f6b70ad-6b63-5901-bcaa-aba68df86ec1
+		lineageTag: 65aa6add-7e83-5f66-aafa-712d8989b372
 		summarizeBy: sum
 		sourceColumn: under_treatment_htn
 
@@ -125,7 +125,7 @@ table KPI_Village
 	column followup_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: c44614f5-e0eb-5f49-86e7-196884435c90
+		lineageTag: 2f6b70ad-6b63-5901-bcaa-aba68df86ec1
 		summarizeBy: sum
 		sourceColumn: followup_htn
 
@@ -134,7 +134,7 @@ table KPI_Village
 	column control_htn
 		dataType: int64
 		formatString: #,0
-		lineageTag: e6627845-91af-5379-adc7-1b342d3b0d85
+		lineageTag: c44614f5-e0eb-5f49-86e7-196884435c90
 		summarizeBy: sum
 		sourceColumn: control_htn
 
@@ -143,7 +143,7 @@ table KPI_Village
 	column screened_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: c2767c5f-bc4f-5fe1-89f6-1723174fbf5b
+		lineageTag: e6627845-91af-5379-adc7-1b342d3b0d85
 		summarizeBy: sum
 		sourceColumn: screened_dm
 
@@ -152,7 +152,7 @@ table KPI_Village
 	column rescreened_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: c209b20e-8a65-5e3d-b046-37a2f56f85a1
+		lineageTag: c2767c5f-bc4f-5fe1-89f6-1723174fbf5b
 		summarizeBy: sum
 		sourceColumn: rescreened_dm
 
@@ -161,7 +161,7 @@ table KPI_Village
 	column referred_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 96fa4fa1-808b-5c5c-92a2-19dddbbc77be
+		lineageTag: c209b20e-8a65-5e3d-b046-37a2f56f85a1
 		summarizeBy: sum
 		sourceColumn: referred_dm
 
@@ -170,7 +170,7 @@ table KPI_Village
 	column examined_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 380b1392-ed11-56b3-be9d-634950593396
+		lineageTag: 96fa4fa1-808b-5c5c-92a2-19dddbbc77be
 		summarizeBy: sum
 		sourceColumn: examined_dm
 
@@ -179,7 +179,7 @@ table KPI_Village
 	column diagnosed_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: aa8d9193-f7d2-5977-9419-58fdcd631005
+		lineageTag: 380b1392-ed11-56b3-be9d-634950593396
 		summarizeBy: sum
 		sourceColumn: diagnosed_dm
 
@@ -188,7 +188,7 @@ table KPI_Village
 	column under_treatment_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: ba7430ef-01af-5d2e-aa61-6e487322efd7
+		lineageTag: aa8d9193-f7d2-5977-9419-58fdcd631005
 		summarizeBy: sum
 		sourceColumn: under_treatment_dm
 
@@ -197,7 +197,7 @@ table KPI_Village
 	column followup_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 56b45060-0cf1-56f7-95cc-a8972bfd79c8
+		lineageTag: ba7430ef-01af-5d2e-aa61-6e487322efd7
 		summarizeBy: sum
 		sourceColumn: followup_dm
 
@@ -206,7 +206,7 @@ table KPI_Village
 	column control_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: ba8307da-43e8-5af8-b17e-3dbb78b1dcf0
+		lineageTag: 56b45060-0cf1-56f7-95cc-a8972bfd79c8
 		summarizeBy: sum
 		sourceColumn: control_dm
 
@@ -215,7 +215,7 @@ table KPI_Village
 	column comorbidity_htn_dm
 		dataType: int64
 		formatString: #,0
-		lineageTag: 30e96e29-fc69-5e7b-9b01-8d8c597588ff
+		lineageTag: ba8307da-43e8-5af8-b17e-3dbb78b1dcf0
 		summarizeBy: sum
 		sourceColumn: comorbidity_htn_dm
 
@@ -224,7 +224,7 @@ table KPI_Village
 	column screened_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: 91b39b5c-6098-5dbb-bbc4-6a9907ebabc0
+		lineageTag: 30e96e29-fc69-5e7b-9b01-8d8c597588ff
 		summarizeBy: sum
 		sourceColumn: screened_oral
 
@@ -233,7 +233,7 @@ table KPI_Village
 	column rescreened_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: 1ba4e52c-36e0-5dd7-8d58-d3268dc5d678
+		lineageTag: 91b39b5c-6098-5dbb-bbc4-6a9907ebabc0
 		summarizeBy: sum
 		sourceColumn: rescreened_oral
 
@@ -242,7 +242,7 @@ table KPI_Village
 	column referred_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: c7fd8fd1-3349-5765-8c26-d0621d555dfd
+		lineageTag: 1ba4e52c-36e0-5dd7-8d58-d3268dc5d678
 		summarizeBy: sum
 		sourceColumn: referred_oral
 
@@ -251,7 +251,7 @@ table KPI_Village
 	column examined_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: cda4145c-fc73-56a8-93e8-6cae9b7d1dea
+		lineageTag: c7fd8fd1-3349-5765-8c26-d0621d555dfd
 		summarizeBy: sum
 		sourceColumn: examined_oral
 
@@ -260,7 +260,7 @@ table KPI_Village
 	column diagnosed_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: aa56670e-6cc9-5cad-b2d0-6f1e712e5c72
+		lineageTag: cda4145c-fc73-56a8-93e8-6cae9b7d1dea
 		summarizeBy: sum
 		sourceColumn: diagnosed_oral
 
@@ -269,7 +269,7 @@ table KPI_Village
 	column under_treatment_oral
 		dataType: int64
 		formatString: #,0
-		lineageTag: ac4a5675-1d91-5f04-bcd4-77dfc59e7c68
+		lineageTag: aa56670e-6cc9-5cad-b2d0-6f1e712e5c72
 		summarizeBy: sum
 		sourceColumn: under_treatment_oral
 
@@ -278,7 +278,7 @@ table KPI_Village
 	column screened_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 1e206706-59a7-536a-82c9-2afcbe5a38ca
+		lineageTag: ac4a5675-1d91-5f04-bcd4-77dfc59e7c68
 		summarizeBy: sum
 		sourceColumn: screened_breast
 
@@ -287,7 +287,7 @@ table KPI_Village
 	column rescreened_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 8b99e5e6-6039-570a-a13b-61ea625c56e6
+		lineageTag: 1e206706-59a7-536a-82c9-2afcbe5a38ca
 		summarizeBy: sum
 		sourceColumn: rescreened_breast
 
@@ -296,7 +296,7 @@ table KPI_Village
 	column referred_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 5ae6734a-518e-592a-af39-b7a04d579acc
+		lineageTag: 8b99e5e6-6039-570a-a13b-61ea625c56e6
 		summarizeBy: sum
 		sourceColumn: referred_breast
 
@@ -305,7 +305,7 @@ table KPI_Village
 	column examined_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 27bcfa96-491e-507f-ab23-414bb037d29a
+		lineageTag: 5ae6734a-518e-592a-af39-b7a04d579acc
 		summarizeBy: sum
 		sourceColumn: examined_breast
 
@@ -314,7 +314,7 @@ table KPI_Village
 	column diagnosed_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 7ede8823-ca3d-592f-a121-6e2836405fea
+		lineageTag: 27bcfa96-491e-507f-ab23-414bb037d29a
 		summarizeBy: sum
 		sourceColumn: diagnosed_breast
 
@@ -323,7 +323,7 @@ table KPI_Village
 	column under_treatment_breast
 		dataType: int64
 		formatString: #,0
-		lineageTag: 86f5ffed-6d91-5d45-98d1-4852ee80e937
+		lineageTag: 7ede8823-ca3d-592f-a121-6e2836405fea
 		summarizeBy: sum
 		sourceColumn: under_treatment_breast
 
@@ -332,7 +332,7 @@ table KPI_Village
 	column screened_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: 63e9529e-d018-5487-805e-4526bcc222ba
+		lineageTag: 86f5ffed-6d91-5d45-98d1-4852ee80e937
 		summarizeBy: sum
 		sourceColumn: screened_cervical
 
@@ -341,7 +341,7 @@ table KPI_Village
 	column rescreened_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: e1fbe64a-6253-5c36-b43c-d377dd01f45b
+		lineageTag: 63e9529e-d018-5487-805e-4526bcc222ba
 		summarizeBy: sum
 		sourceColumn: rescreened_cervical
 
@@ -350,7 +350,7 @@ table KPI_Village
 	column referred_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: 5324df94-72e4-5ad9-9fe8-fc261b073ab4
+		lineageTag: e1fbe64a-6253-5c36-b43c-d377dd01f45b
 		summarizeBy: sum
 		sourceColumn: referred_cervical
 
@@ -359,7 +359,7 @@ table KPI_Village
 	column referred_for_cervical_screening
 		dataType: int64
 		formatString: #,0
-		lineageTag: 7307f96c-05f1-5feb-98d7-036bb25f05a2
+		lineageTag: 5324df94-72e4-5ad9-9fe8-fc261b073ab4
 		summarizeBy: sum
 		sourceColumn: referred_for_cervical_screening
 
@@ -368,7 +368,7 @@ table KPI_Village
 	column examined_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: df900223-5e0f-5852-b181-ca26e9e2c188
+		lineageTag: 7307f96c-05f1-5feb-98d7-036bb25f05a2
 		summarizeBy: sum
 		sourceColumn: examined_cervical
 
@@ -377,7 +377,7 @@ table KPI_Village
 	column via_examination
 		dataType: int64
 		formatString: #,0
-		lineageTag: af29af60-de81-54b1-89ec-e7b4c6599551
+		lineageTag: df900223-5e0f-5852-b181-ca26e9e2c188
 		summarizeBy: sum
 		sourceColumn: via_examination
 
@@ -386,7 +386,7 @@ table KPI_Village
 	column diagnosed_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: d2438f1d-da8d-5e4b-a14a-f6d9a9c94c8c
+		lineageTag: af29af60-de81-54b1-89ec-e7b4c6599551
 		summarizeBy: sum
 		sourceColumn: diagnosed_cervical
 
@@ -395,7 +395,7 @@ table KPI_Village
 	column under_treatment_cervical
 		dataType: int64
 		formatString: #,0
-		lineageTag: 05364012-a654-56cd-81d9-41a47b076451
+		lineageTag: d2438f1d-da8d-5e4b-a14a-f6d9a9c94c8c
 		summarizeBy: sum
 		sourceColumn: under_treatment_cervical
 
@@ -404,7 +404,7 @@ table KPI_Village
 	column DistrictKey
 		dataType: string
 		isHidden
-		lineageTag: fcf1acb5-9564-55f9-801e-a36c89e34214
+		lineageTag: 05364012-a654-56cd-81d9-41a47b076451
 		summarizeBy: none
 		sourceColumn: DistrictKey
 
@@ -413,7 +413,7 @@ table KPI_Village
 	column BlockKey
 		dataType: string
 		isHidden
-		lineageTag: 4742c4a1-18e8-59c1-94ef-e2f45d16cf10
+		lineageTag: fcf1acb5-9564-55f9-801e-a36c89e34214
 		summarizeBy: none
 		sourceColumn: BlockKey
 
@@ -422,7 +422,7 @@ table KPI_Village
 	column BlockID
 		dataType: string
 		isHidden
-		lineageTag: 9120addb-b33a-5bba-83a4-768ea88deaf3
+		lineageTag: 4742c4a1-18e8-59c1-94ef-e2f45d16cf10
 		summarizeBy: none
 		sourceColumn: BlockID
 
@@ -431,7 +431,7 @@ table KPI_Village
 	column AsOf
 		dataType: dateTime
 		formatString: dd mmm yyyy
-		lineageTag: 77f6eedc-7469-56bd-a3c9-8ad788859719
+		lineageTag: 9120addb-b33a-5bba-83a4-768ea88deaf3
 		summarizeBy: none
 		sourceColumn: AsOf
 
@@ -439,7 +439,7 @@ table KPI_Village
 
 	column SourceFile
 		dataType: string
-		lineageTag: 41cd025a-68af-583b-bbf8-d6bc07651dd0
+		lineageTag: 77f6eedc-7469-56bd-a3c9-8ad788859719
 		summarizeBy: none
 		sourceColumn: SourceFile
 

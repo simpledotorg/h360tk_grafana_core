@@ -1,9 +1,9 @@
 table Bands
-	lineageTag: 3fead7b9-20b5-55bd-9df7-2e864f69a2c0
+	lineageTag: 2340865b-6ac5-5436-8fdc-b699eebbf7a9
 
 	column IndicatorNo
 		dataType: int64
-		lineageTag: 448cc08c-e74c-5c44-8964-61e9076815f4
+		lineageTag: 3fead7b9-20b5-55bd-9df7-2e864f69a2c0
 		summarizeBy: none
 		sourceColumn: IndicatorNo
 
@@ -11,7 +11,7 @@ table Bands
 
 	column Code
 		dataType: string
-		lineageTag: dee9b278-cd58-55f8-ab3b-5eae848302e1
+		lineageTag: 448cc08c-e74c-5c44-8964-61e9076815f4
 		summarizeBy: none
 		sourceColumn: Code
 
@@ -19,7 +19,7 @@ table Bands
 
 	column Indicator
 		dataType: string
-		lineageTag: d025d8a4-3acb-5e9e-9baa-916507b61e51
+		lineageTag: dee9b278-cd58-55f8-ab3b-5eae848302e1
 		summarizeBy: none
 		sourceColumn: Indicator
 		sortByColumn: IndicatorNo
@@ -28,7 +28,7 @@ table Bands
 
 	column Cut5
 		dataType: double
-		lineageTag: ad119d98-9120-56de-8735-e47572117666
+		lineageTag: d025d8a4-3acb-5e9e-9baa-916507b61e51
 		summarizeBy: none
 		sourceColumn: Cut5
 
@@ -36,7 +36,7 @@ table Bands
 
 	column Cut4
 		dataType: double
-		lineageTag: 7b6d1b73-3c28-5a3f-8d72-322436936f5f
+		lineageTag: ad119d98-9120-56de-8735-e47572117666
 		summarizeBy: none
 		sourceColumn: Cut4
 
@@ -44,7 +44,7 @@ table Bands
 
 	column Cut3
 		dataType: double
-		lineageTag: dd581d4b-3cbd-5031-846d-dd9fd4040825
+		lineageTag: 7b6d1b73-3c28-5a3f-8d72-322436936f5f
 		summarizeBy: none
 		sourceColumn: Cut3
 
@@ -52,7 +52,7 @@ table Bands
 
 	column Cut2
 		dataType: double
-		lineageTag: 8b11991d-ec09-59fd-8682-0911721f0e5c
+		lineageTag: dd581d4b-3cbd-5031-846d-dd9fd4040825
 		summarizeBy: none
 		sourceColumn: Cut2
 
@@ -60,7 +60,7 @@ table Bands
 
 	column Cut1
 		dataType: double
-		lineageTag: 9f9d2fc0-ae6c-5725-b779-759cf0988bca
+		lineageTag: 8b11991d-ec09-59fd-8682-0911721f0e5c
 		summarizeBy: none
 		sourceColumn: Cut1
 
@@ -68,7 +68,7 @@ table Bands
 
 	column Basis
 		dataType: string
-		lineageTag: e40523b1-c28e-5f14-839d-6348af74cc1c
+		lineageTag: 9f9d2fc0-ae6c-5725-b779-759cf0988bca
 		summarizeBy: none
 		sourceColumn: Basis
 

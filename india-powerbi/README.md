@@ -25,24 +25,24 @@ NCD portal reports  ──►  one folder  ──►  Power BI Refresh  ──�
 ## 2. First-time setup (about 5 minutes, Windows)
 
 1. Install **Power BI Desktop** (free, from the Microsoft Store). Use a version from 2024 or later.
-2. Copy the `india-powerbi` folder to the PC. Put your data folder somewhere simple, for example `C:\NPNCD\data`. Use the same sub-folders as `sample-data/`:
+2. **The data lives in SharePoint** (or OneDrive for Business, which is SharePoint underneath). The model reads only from SharePoint, so the Power BI service refreshes it without a gateway. Upload a folder whose path contains `NPNCD`, with the same sub-folders as `sample-data/`:
    ```
-   C:\NPNCD\data\
-     1 KPI extract\      all_disease_kpi_2026-11-01T23-40-29.csv   (All Disease KPI, cumulative)
-     2 HTN FY report\    HTN_FY till 31 Oct 2026.xlsx
-     3 DM FY report\     DM_FY till 31 Oct 2026.xlsx
-     Targets\            District and Block Targets.xlsx  (optional: District Name, Block Name, Screening Target Annual)
+   NPNCD/
+     1 KPI extract/      all_disease_kpi_2026-11-01T23-40-29.csv   (All Disease KPI, cumulative)
+     2 HTN FY report/    HTN_FY till 31 Oct 2026.xlsx
+     3 DM FY report/     DM_FY till 31 Oct 2026.xlsx
+     Targets/            District and Block Targets.xlsx  (optional: District Name, Block Name, Screening Target Annual)
    ```
-   To try it straight away, point it at the `sample-data` folder.
+   To try it straight away, upload the `sample-data` folder renamed to `NPNCD`.
 3. Double-click **`NPNCD-Rajasthan.pbip`**. If Desktop asks, turn on *File > Options > Preview features > Power BI Project (.pbip) save option*, then restart.
-4. Go to *Home > Transform data > Edit parameters*. Set **DataFolder** to your folder and leave **SharePointSite** empty. Choose **OK**, then **Refresh**. The first refresh takes 1 to 2 minutes.
+4. Go to *Home > Transform data > Edit parameters*. Set **SharePointSite** to the site URL (for example `https://<tenant>.sharepoint.com/sites/NCD`; the default is a placeholder that will not load) and **SharePointFolder** to text the folder path contains (default `NPNCD`). Choose **OK**, sign in with your organisational account when asked, then **Refresh**. The first refresh takes 1 to 2 minutes.
 5. **Smoke test.** Compare three numbers with Grafana on the same files:
    - Overview, HTN % Screening: 52.8% on the sample files
    - Overview, the composite score for Ajmer: 57.4
    - Block Ranking, pick Ajmer: the points for one block
 6. *File > Save as* `NPNCD-Rajasthan.pbix` if you want a single file to share.
 
-**Online (optional).** Put the data folder in a SharePoint document library and set **SharePointSite** (for example `https://<tenant>.sharepoint.com/sites/NCD`) and **SharePointFolder** (text the folder path contains, for example `NPNCD`). Then *Publish* to a workspace and set *Scheduled refresh* to monthly or daily. A SharePoint source needs no gateway. A folder on a PC needs a personal gateway, or a refresh in Desktop. Sharing in the Service needs Power BI Pro licences, or a Premium/Fabric workspace.
+**Online.** *Publish* to a workspace and set *Scheduled refresh* to monthly or daily. The SharePoint source needs no gateway. Sharing in the Service needs Power BI Pro licences, or a Premium/Fabric workspace (F64 or higher for viewers without a licence).
 
 ## 3. Every month (about 2 minutes)
 

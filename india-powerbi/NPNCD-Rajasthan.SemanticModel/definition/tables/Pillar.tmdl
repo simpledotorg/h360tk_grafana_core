@@ -1,9 +1,9 @@
 table Pillar
-	lineageTag: 8fe50190-627e-58e8-befa-827081fe9fb9
+	lineageTag: 0dab555c-7378-59b1-92e8-42470ceae4ab
 
 	column Order
 		dataType: int64
-		lineageTag: dfc5ee4e-787d-58e6-b0cb-d66435a3546d
+		lineageTag: 8fe50190-627e-58e8-befa-827081fe9fb9
 		summarizeBy: none
 		sourceColumn: Order
 
@@ -11,7 +11,7 @@ table Pillar
 
 	column Pillar
 		dataType: string
-		lineageTag: 372939af-8205-5d32-bf77-3f4b97f2d685
+		lineageTag: dfc5ee4e-787d-58e6-b0cb-d66435a3546d
 		summarizeBy: none
 		sourceColumn: Pillar
 		sortByColumn: Order

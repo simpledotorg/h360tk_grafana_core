@@ -1,9 +1,9 @@
 table Params
-	lineageTag: 089afd06-d932-5f27-997a-08284be5939b
+	lineageTag: 3c3bfb59-85e5-5857-b607-7ed102badf4f
 
 	column HtnCaseRate
 		dataType: double
-		lineageTag: e0f25c92-b118-5e83-8489-3a5c9638f4b7
+		lineageTag: 089afd06-d932-5f27-997a-08284be5939b
 		summarizeBy: none
 		sourceColumn: HtnCaseRate
 
@@ -11,7 +11,7 @@ table Params
 
 	column DmCaseRate
 		dataType: double
-		lineageTag: 4f79aed2-eadf-5672-b092-3d260e615621
+		lineageTag: e0f25c92-b118-5e83-8489-3a5c9638f4b7
 		summarizeBy: none
 		sourceColumn: DmCaseRate
 
@@ -19,7 +19,7 @@ table Params
 
 	column TreatmentShare
 		dataType: double
-		lineageTag: c89774c4-77d5-56c8-b4e5-07b1dd0d8b7f
+		lineageTag: 4f79aed2-eadf-5672-b092-3d260e615621
 		summarizeBy: none
 		sourceColumn: TreatmentShare
 
@@ -27,7 +27,7 @@ table Params
 
 	column CervicalShare
 		dataType: double
-		lineageTag: 2340865b-6ac5-5436-8fdc-b699eebbf7a9
+		lineageTag: c89774c4-77d5-56c8-b4e5-07b1dd0d8b7f
 		summarizeBy: none
 		sourceColumn: CervicalShare
 

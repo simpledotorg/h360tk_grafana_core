@@ -1,20 +1,13 @@
-/// Folder that holds the portal reports (local, or a OneDrive folder synced to this PC).
-expression DataFolder = "C:\NPNCD\data" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+/// Required. SharePoint site URL (https://<tenant>.sharepoint.com/sites/<site>) that holds the portal reports. Replace the placeholder.
+expression SharePointSite = "https://YOUR-TENANT.sharepoint.com/sites/YOUR-SITE" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
 	lineageTag: b089d260-feaa-536f-9eed-7127a787e1ff
 	queryGroup: Parameters
 
 	annotation PBI_ResultType = Text
 
-/// Optional. SharePoint site URL (https://<tenant>.sharepoint.com/sites/<site>). When set, files are read from SharePoint instead of DataFolder.
-expression SharePointSite = "" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
+/// Required. Text that the SharePoint folder path contains, e.g. the library folder name.
+expression SharePointFolder = "NPNCD" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
 	lineageTag: e769cbec-9ef9-5f97-8b67-d83b33bbf13b
-	queryGroup: Parameters
-
-	annotation PBI_ResultType = Text
-
-/// Optional. Text that the SharePoint folder path contains, e.g. the library folder name.
-expression SharePointFolder = "NPNCD" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
-	lineageTag: 29b98d99-fcc0-5d22-8e1d-c64769e5ff88
 	queryGroup: Parameters
 
 	annotation PBI_ResultType = Text
@@ -27,7 +20,7 @@ expression fnClean =
 		        joined = Text.Combine(parts, " ")
 		    in
 		        joined
-	lineageTag: 0632f397-7947-5c87-a23a-230fa7da5e66
+	lineageTag: 29b98d99-fcc0-5d22-8e1d-c64769e5ff88
 	queryGroup: Functions
 
 	annotation PBI_ResultType = Function
@@ -62,7 +55,7 @@ expression fnAsOf =
 		        fallback = if modified = null then null else Date.AddDays(Date.StartOfMonth(DateTime.Date(modified)), -1)
 		    in
 		        if iso <> null then iso else if dmy <> null then dmy else fallback
-	lineageTag: 5a0485ef-f8c9-51e0-a5f5-f3e43e2d2ab2
+	lineageTag: 0632f397-7947-5c87-a23a-230fa7da5e66
 	queryGroup: Functions
 
 	annotation PBI_ResultType = Function
@@ -89,16 +82,16 @@ expression fnReadKPI =
 		        WithId = Table.AddColumn(Keys, "BlockID", each [DistrictKey] & "|" & [BlockKey], type text)
 		    in
 		        WithId
-	lineageTag: d3ba8bc2-75ae-54ad-9493-9aac8014cac8
+	lineageTag: 5a0485ef-f8c9-51e0-a5f5-f3e43e2d2ab2
 	queryGroup: Functions
 
 	annotation PBI_ResultType = Function
 
 expression FilesIndex =
 		let
-		    Source = if SharePointSite = "" then Folder.Files(DataFolder)
-		             else Table.SelectRows(SharePoint.Files(SharePointSite, [ApiVersion = 15]),
-		                                   each Text.Contains([Folder Path], SharePointFolder, Comparer.OrdinalIgnoreCase)),
+		    // SharePoint only, so the Power BI service refreshes without a gateway.
+		    Source = Table.SelectRows(SharePoint.Files(SharePointSite, [ApiVersion = 15]),
+		                              each Text.Contains([Folder Path], SharePointFolder, Comparer.OrdinalIgnoreCase)),
 		    Keep = Table.SelectColumns(Source, {"Content", "Name", "Extension", "Date modified", "Folder Path"}),
 		    NoTemp = Table.SelectRows(Keep, each not Text.StartsWith([Name], "~$") and not Text.StartsWith([Name], ".")),
 		    WithPath = Table.AddColumn(NoTemp, "p", each Text.Lower(Text.Replace([Folder Path], "\", "/") & [Name]), type text),
@@ -116,7 +109,7 @@ expression FilesIndex =
 		        if fnAsOf([Name], null) <> null then "file name" else "file saved date (add the date to the file name)", type text)
 		in
 		    WithSource
-	lineageTag: 6f097f59-ac3d-5512-8e84-033e9aee3c17
+	lineageTag: d3ba8bc2-75ae-54ad-9493-9aac8014cac8
 	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
@@ -130,7 +123,7 @@ expression KPI_Latest =
 		    WithFile = Table.AddColumn(WithDate, "SourceFile", each Latest[Name], type text)
 		in
 		    WithFile
-	lineageTag: 29a918f7-37ad-5b33-8459-23e884c11524
+	lineageTag: 6f097f59-ac3d-5512-8e84-033e9aee3c17
 	queryGroup: Staging
 
 	annotation PBI_ResultType = Table

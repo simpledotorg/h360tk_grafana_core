@@ -1,9 +1,9 @@
 table Block
-	lineageTag: 18024c27-b53d-56cb-a261-16f6ef028e22
+	lineageTag: 0a344c6b-1dc3-550e-9548-9f959f75f755
 
 	column Block
 		dataType: string
-		lineageTag: 3dc5a6b3-5155-57ae-a9e0-b460d69a7e67
+		lineageTag: 18024c27-b53d-56cb-a261-16f6ef028e22
 		summarizeBy: none
 		sourceColumn: Block
 
@@ -11,7 +11,7 @@ table Block
 
 	column District
 		dataType: string
-		lineageTag: b4f5f771-2e68-5003-84bd-0c3b5149c8f4
+		lineageTag: 3dc5a6b3-5155-57ae-a9e0-b460d69a7e67
 		summarizeBy: none
 		sourceColumn: District
 
@@ -19,7 +19,7 @@ table Block
 
 	column BlockLabel
 		dataType: string
-		lineageTag: e683d32b-8c65-589d-9914-71d35dbdaa24
+		lineageTag: b4f5f771-2e68-5003-84bd-0c3b5149c8f4
 		summarizeBy: none
 		sourceColumn: BlockLabel
 
@@ -28,7 +28,7 @@ table Block
 	column Pop30
 		dataType: double
 		formatString: #,0
-		lineageTag: 178b82e8-afe4-5c04-8c10-a5ca321c76e1
+		lineageTag: e683d32b-8c65-589d-9914-71d35dbdaa24
 		summarizeBy: sum
 		sourceColumn: Pop30
 
@@ -37,7 +37,7 @@ table Block
 	column Enrolled30
 		dataType: int64
 		formatString: #,0
-		lineageTag: c25e3832-39d7-5e2b-86cc-5e93cbe299b9
+		lineageTag: 178b82e8-afe4-5c04-8c10-a5ca321c76e1
 		summarizeBy: sum
 		sourceColumn: Enrolled30
 
@@ -45,7 +45,7 @@ table Block
 
 	column PopulationBasis
 		dataType: string
-		lineageTag: b6c3edf0-88f9-5c14-8f96-2509a3c3a91c
+		lineageTag: c25e3832-39d7-5e2b-86cc-5e93cbe299b9
 		summarizeBy: none
 		sourceColumn: PopulationBasis
 
@@ -54,7 +54,7 @@ table Block
 	column BlockID
 		dataType: string
 		isHidden
-		lineageTag: 27b63619-9a5b-5058-94a0-6ca59efe0af5
+		lineageTag: b6c3edf0-88f9-5c14-8f96-2509a3c3a91c
 		summarizeBy: none
 		sourceColumn: BlockID
 
@@ -63,7 +63,7 @@ table Block
 	column DistrictKey
 		dataType: string
 		isHidden
-		lineageTag: c9d0f1b4-94cb-5887-a347-500eda6d129c
+		lineageTag: 27b63619-9a5b-5058-94a0-6ca59efe0af5
 		summarizeBy: none
 		sourceColumn: DistrictKey
 
@@ -72,7 +72,7 @@ table Block
 	column BlockKey
 		dataType: string
 		isHidden
-		lineageTag: c085ed56-2cef-5bc0-b4b4-14cc7f6ab38c
+		lineageTag: c9d0f1b4-94cb-5887-a347-500eda6d129c
 		summarizeBy: none
 		sourceColumn: BlockKey
 

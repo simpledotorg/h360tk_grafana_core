@@ -1,9 +1,9 @@
 table District
-	lineageTag: 799301dd-1568-5261-b260-87941c08ff32
+	lineageTag: 9642f256-43e6-51d9-a86c-27aaef0c2b86
 
 	column District
 		dataType: string
-		lineageTag: 3276436f-4862-5413-ac2a-a49341dc8fd4
+		lineageTag: 799301dd-1568-5261-b260-87941c08ff32
 		summarizeBy: none
 		sourceColumn: District
 
@@ -12,7 +12,7 @@ table District
 	column DistrictKey
 		dataType: string
 		isHidden
-		lineageTag: 0a344c6b-1dc3-550e-9548-9f959f75f755
+		lineageTag: 3276436f-4862-5413-ac2a-a49341dc8fd4
 		summarizeBy: none
 		sourceColumn: DistrictKey
 

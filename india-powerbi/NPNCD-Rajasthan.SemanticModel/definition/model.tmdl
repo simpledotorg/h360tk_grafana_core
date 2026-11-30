@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["DataFolder", "SharePointSite", "SharePointFolder", "fnClean", "fnAsOf", "fnReadKPI", "FilesIndex", "KPI_Latest", "Measures", "District", "Block", "KPI_Village", "KPI_Trend", "FY_Block", "Targets", "Files", "Params", "Bands", "Stage", "Pillar"]
+annotation PBI_QueryOrder = ["SharePointSite", "SharePointFolder", "fnClean", "fnAsOf", "fnReadKPI", "FilesIndex", "KPI_Latest", "Measures", "District", "Block", "KPI_Village", "KPI_Trend", "FY_Block", "Targets", "Files", "Params", "Bands", "Stage", "Pillar"]
 
 ref table Measures
 ref table District

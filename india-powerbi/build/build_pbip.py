@@ -92,9 +92,9 @@ M_ASOF = '''(name as text, modified as nullable datetime) as nullable date =>
         if iso <> null then iso else if dmy <> null then dmy else fallback'''
 
 M_FILES = '''let
-    Source = if SharePointSite = "" then Folder.Files(DataFolder)
-             else Table.SelectRows(SharePoint.Files(SharePointSite, [ApiVersion = 15]),
-                                   each Text.Contains([Folder Path], SharePointFolder, Comparer.OrdinalIgnoreCase)),
+    // SharePoint only, so the Power BI service refreshes without a gateway.
+    Source = Table.SelectRows(SharePoint.Files(SharePointSite, [ApiVersion = 15]),
+                              each Text.Contains([Folder Path], SharePointFolder, Comparer.OrdinalIgnoreCase)),
     Keep = Table.SelectColumns(Source, {"Content", "Name", "Extension", "Date modified", "Folder Path"}),
     NoTemp = Table.SelectRows(Keep, each not Text.StartsWith([Name], "~$") and not Text.StartsWith([Name], ".")),
     WithPath = Table.AddColumn(NoTemp, "p", each Text.Lower(Text.Replace([Folder Path], "\\", "/") & [Name]), type text),
@@ -553,12 +553,10 @@ RELATIONSHIPS = [("Block", "DistrictKey", "District", "DistrictKey"),
                  ("FY_Block", "BlockID", "Block", "BlockID")]
 
 EXPRESSIONS = [
-    ("DataFolder", '"C:\\NPNCD\\data" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]',
-     "Parameters", "Folder that holds the portal reports (local, or a OneDrive folder synced to this PC)."),
-    ("SharePointSite", '"" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]',
-     "Parameters", "Optional. SharePoint site URL (https://<tenant>.sharepoint.com/sites/<site>). When set, files are read from SharePoint instead of DataFolder."),
-    ("SharePointFolder", '"NPNCD" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]',
-     "Parameters", "Optional. Text that the SharePoint folder path contains, e.g. the library folder name."),
+    ("SharePointSite", '"https://YOUR-TENANT.sharepoint.com/sites/YOUR-SITE" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]',
+     "Parameters", "Required. SharePoint site URL (https://<tenant>.sharepoint.com/sites/<site>) that holds the portal reports. Replace the placeholder."),
+    ("SharePointFolder", '"NPNCD" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]',
+     "Parameters", "Required. Text that the SharePoint folder path contains, e.g. the library folder name."),
     ("fnClean", M_CLEAN, "Functions", None),
     ("fnAsOf", M_ASOF, "Functions", None),
     ("fnReadKPI", M_READ_KPI, "Functions", None),

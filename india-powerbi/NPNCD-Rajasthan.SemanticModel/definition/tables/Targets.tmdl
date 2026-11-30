@@ -1,9 +1,9 @@
 table Targets
-	lineageTag: 8213ba80-c635-5f37-803a-935d71b1e0b8
+	lineageTag: e22f89ad-1fd8-52d5-9c38-ef97048e1e05
 
 	column BlockID
 		dataType: string
-		lineageTag: 057b05ca-267d-5723-a431-180a10859536
+		lineageTag: 8213ba80-c635-5f37-803a-935d71b1e0b8
 		summarizeBy: none
 		sourceColumn: BlockID
 
@@ -12,7 +12,7 @@ table Targets
 	column Pop30
 		dataType: double
 		formatString: #,0
-		lineageTag: b7fefd63-cb19-55eb-bec1-918c8c30bce7
+		lineageTag: 057b05ca-267d-5723-a431-180a10859536
 		summarizeBy: sum
 		sourceColumn: Pop30
 

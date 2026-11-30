@@ -1,275 +1,275 @@
 table Measures
-	lineageTag: 257e7011-4062-53c3-9039-6a3ec5996383
+	lineageTag: 29a918f7-37ad-5b33-8459-23e884c11524
 
 	measure _enrolled = SUM(KPI_Village[enrolled])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 16cc42c9-d2f4-5901-872e-c97e85edf1f7
+		lineageTag: 257e7011-4062-53c3-9039-6a3ec5996383
 
 	measure _enrolled_over_30 = SUM(KPI_Village[enrolled_over_30])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: c616086e-ceda-5744-a139-3bcca132c0ad
+		lineageTag: 16cc42c9-d2f4-5901-872e-c97e85edf1f7
 
 	measure _cbac = SUM(KPI_Village[cbac])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: fb5d2fa3-3354-5d34-a12d-c309bf658774
+		lineageTag: c616086e-ceda-5744-a139-3bcca132c0ad
 
 	measure _screened_htn = SUM(KPI_Village[screened_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 2f5583d6-84b9-5a82-9af8-a2e8b63ed773
+		lineageTag: fb5d2fa3-3354-5d34-a12d-c309bf658774
 
 	measure _rescreened_htn = SUM(KPI_Village[rescreened_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: bd474689-0edb-5bba-b803-ab7a2d274a7b
+		lineageTag: 2f5583d6-84b9-5a82-9af8-a2e8b63ed773
 
 	measure _referred_htn = SUM(KPI_Village[referred_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: f1d579b0-d5e3-5817-b0c1-eabfb76d63fb
+		lineageTag: bd474689-0edb-5bba-b803-ab7a2d274a7b
 
 	measure _examined_htn = SUM(KPI_Village[examined_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 39eeff15-225e-553f-a339-0386a8a906c6
+		lineageTag: f1d579b0-d5e3-5817-b0c1-eabfb76d63fb
 
 	measure _diagnosed_htn = SUM(KPI_Village[diagnosed_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 51aafb61-fd9b-5dfc-b437-7b5007239556
+		lineageTag: 39eeff15-225e-553f-a339-0386a8a906c6
 
 	measure _under_treatment_htn = SUM(KPI_Village[under_treatment_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 694b124f-e3b8-5731-89e5-6116406c3c36
+		lineageTag: 51aafb61-fd9b-5dfc-b437-7b5007239556
 
 	measure _followup_htn = SUM(KPI_Village[followup_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: a1fd84d4-9760-5775-be3a-a1a93096d7d1
+		lineageTag: 694b124f-e3b8-5731-89e5-6116406c3c36
 
 	measure _control_htn = SUM(KPI_Village[control_htn])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: b16948fe-0261-52a7-90b2-a5968420013c
+		lineageTag: a1fd84d4-9760-5775-be3a-a1a93096d7d1
 
 	measure _screened_dm = SUM(KPI_Village[screened_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 6430f210-bf9c-52a5-aee8-cac80e3157a5
+		lineageTag: b16948fe-0261-52a7-90b2-a5968420013c
 
 	measure _rescreened_dm = SUM(KPI_Village[rescreened_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 7d51dadb-0a6b-51b3-b057-171fa03eb5cb
+		lineageTag: 6430f210-bf9c-52a5-aee8-cac80e3157a5
 
 	measure _referred_dm = SUM(KPI_Village[referred_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: e79217ae-0d42-5144-98da-3be264ae9a56
+		lineageTag: 7d51dadb-0a6b-51b3-b057-171fa03eb5cb
 
 	measure _examined_dm = SUM(KPI_Village[examined_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: d4870b43-bbf5-5048-8aa6-87c866eda927
+		lineageTag: e79217ae-0d42-5144-98da-3be264ae9a56
 
 	measure _diagnosed_dm = SUM(KPI_Village[diagnosed_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: a1023ac1-a608-555d-af35-4b13df9ffebf
+		lineageTag: d4870b43-bbf5-5048-8aa6-87c866eda927
 
 	measure _under_treatment_dm = SUM(KPI_Village[under_treatment_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 505f47d2-a2de-544c-a960-f09d8c3244da
+		lineageTag: a1023ac1-a608-555d-af35-4b13df9ffebf
 
 	measure _followup_dm = SUM(KPI_Village[followup_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: b20ce692-6ea0-5767-b338-9e52061856b7
+		lineageTag: 505f47d2-a2de-544c-a960-f09d8c3244da
 
 	measure _control_dm = SUM(KPI_Village[control_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: da6ae1e9-80c8-5a53-8b35-fb944ce9726a
+		lineageTag: b20ce692-6ea0-5767-b338-9e52061856b7
 
 	measure _comorbidity_htn_dm = SUM(KPI_Village[comorbidity_htn_dm])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: ba544c3b-8c2f-5126-b6d5-897a6cde68a9
+		lineageTag: da6ae1e9-80c8-5a53-8b35-fb944ce9726a
 
 	measure _screened_oral = SUM(KPI_Village[screened_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: a52ec1d2-846d-5a7c-a30f-4e0cb451296c
+		lineageTag: ba544c3b-8c2f-5126-b6d5-897a6cde68a9
 
 	measure _rescreened_oral = SUM(KPI_Village[rescreened_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 7942f369-fed4-53b5-bf1f-a0cf20149f00
+		lineageTag: a52ec1d2-846d-5a7c-a30f-4e0cb451296c
 
 	measure _referred_oral = SUM(KPI_Village[referred_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: d649e87a-ac96-53bf-8dc4-2bde0432ecb2
+		lineageTag: 7942f369-fed4-53b5-bf1f-a0cf20149f00
 
 	measure _examined_oral = SUM(KPI_Village[examined_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 05152272-0ea9-52ac-9652-6c6f063e50c7
+		lineageTag: d649e87a-ac96-53bf-8dc4-2bde0432ecb2
 
 	measure _diagnosed_oral = SUM(KPI_Village[diagnosed_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: c1762e5d-5282-5d1c-a2fc-b05cc40f43d9
+		lineageTag: 05152272-0ea9-52ac-9652-6c6f063e50c7
 
 	measure _under_treatment_oral = SUM(KPI_Village[under_treatment_oral])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 0f67101d-fa8d-59e4-b699-5e53a34bb2b8
+		lineageTag: c1762e5d-5282-5d1c-a2fc-b05cc40f43d9
 
 	measure _screened_breast = SUM(KPI_Village[screened_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 44139ea8-3c12-59a2-af88-3685dbcd6388
+		lineageTag: 0f67101d-fa8d-59e4-b699-5e53a34bb2b8
 
 	measure _rescreened_breast = SUM(KPI_Village[rescreened_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 9c2fd570-1290-5ec9-968c-5b366ec07497
+		lineageTag: 44139ea8-3c12-59a2-af88-3685dbcd6388
 
 	measure _referred_breast = SUM(KPI_Village[referred_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 4ff9d61b-3eaa-59a4-8af9-3398edd46c73
+		lineageTag: 9c2fd570-1290-5ec9-968c-5b366ec07497
 
 	measure _examined_breast = SUM(KPI_Village[examined_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 531d0ce0-dfb0-5bfc-a2ac-93b527a4ec22
+		lineageTag: 4ff9d61b-3eaa-59a4-8af9-3398edd46c73
 
 	measure _diagnosed_breast = SUM(KPI_Village[diagnosed_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 0198a94e-7845-5a13-aace-c62ffb00b97c
+		lineageTag: 531d0ce0-dfb0-5bfc-a2ac-93b527a4ec22
 
 	measure _under_treatment_breast = SUM(KPI_Village[under_treatment_breast])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 63ff7bbf-176e-51c5-9f74-4e009f3560d7
+		lineageTag: 0198a94e-7845-5a13-aace-c62ffb00b97c
 
 	measure _screened_cervical = SUM(KPI_Village[screened_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 26542ac4-b37d-5631-8913-dc4b7d67f708
+		lineageTag: 63ff7bbf-176e-51c5-9f74-4e009f3560d7
 
 	measure _rescreened_cervical = SUM(KPI_Village[rescreened_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 913b92f9-3e5b-5ace-9132-2d16bc07bb7e
+		lineageTag: 26542ac4-b37d-5631-8913-dc4b7d67f708
 
 	measure _referred_cervical = SUM(KPI_Village[referred_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 0b696a1f-078f-50c0-873c-e8d7e1526354
+		lineageTag: 913b92f9-3e5b-5ace-9132-2d16bc07bb7e
 
 	measure _referred_for_cervical_screening = SUM(KPI_Village[referred_for_cervical_screening])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 9b8ea0e7-6bc1-5c0c-8551-80c241003171
+		lineageTag: 0b696a1f-078f-50c0-873c-e8d7e1526354
 
 	measure _examined_cervical = SUM(KPI_Village[examined_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 09f77323-5a97-5502-aa91-102ef8d3e503
+		lineageTag: 9b8ea0e7-6bc1-5c0c-8551-80c241003171
 
 	measure _via_examination = SUM(KPI_Village[via_examination])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 76a2bb31-8526-5231-9d42-48d95e4a6433
+		lineageTag: 09f77323-5a97-5502-aa91-102ef8d3e503
 
 	measure _diagnosed_cervical = SUM(KPI_Village[diagnosed_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: 22d49cb8-4487-5e7e-8231-9d53e9f27c6f
+		lineageTag: 76a2bb31-8526-5231-9d42-48d95e4a6433
 
 	measure _under_treatment_cervical = SUM(KPI_Village[under_treatment_cervical])
 		formatString: #,0
 		isHidden
 		displayFolder: Base\KPI
-		lineageTag: b7c6449c-f9b1-5f7a-b740-5c46bb6c36f5
+		lineageTag: 22d49cb8-4487-5e7e-8231-9d53e9f27c6f
 
 	measure 'Pop 30+' = SUM(Block[Pop30])
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: 52e2cdb9-f9e1-5993-a44e-5ec072c752ee
+		lineageTag: b7c6449c-f9b1-5f7a-b740-5c46bb6c36f5
 
 	measure 'FY loaded' = NOT ISEMPTY(ALL(FY_Block))
 		displayFolder: Base
-		lineageTag: 8c4c582d-d838-5076-a990-345fec24aea8
+		lineageTag: 52e2cdb9-f9e1-5993-a44e-5ec072c752ee
 
 	measure 'FY as of' = CALCULATE(MAX(FY_Block[AsOf]), ALL(FY_Block))
 		formatString: dd mmm yyyy
 		displayFolder: Base
-		lineageTag: 5aecd4b7-0f2b-5e2c-b5b2-63c8fae10b08
+		lineageTag: 8c4c582d-d838-5076-a990-345fec24aea8
 
 	measure 'KPI as of' = CALCULATE(MAX(KPI_Village[AsOf]), ALL(KPI_Village))
 		formatString: dd mmm yyyy
 		displayFolder: Base
-		lineageTag: f0a3b259-baa6-5368-9bce-08a92e47475b
+		lineageTag: 5aecd4b7-0f2b-5e2c-b5b2-63c8fae10b08
 
 	measure 'Months elapsed' =
 			VAR d = IF([FY loaded], [FY as of], [KPI as of])
 			RETURN MOD(MONTH(d) - 4 + 12, 12) + 1
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: 806c427e-c7b2-5f72-aba4-1ec90a9ba139
+		lineageTag: f0a3b259-baa6-5368-9bce-08a92e47475b
 
 	measure 'Has targets' = CALCULATE(COUNTROWS(Block), ALL(Block), Block[PopulationBasis] <> "proxy: enrolled 30+ (approved population not loaded)") > 0
 		displayFolder: Base
-		lineageTag: 44c3f189-cf08-5916-b4cd-3bca649d509d
+		lineageTag: 806c427e-c7b2-5f72-aba4-1ec90a9ba139
 
 	measure 'Screened HTN (FY)' =
 			IF([FY loaded],
@@ -277,7 +277,7 @@ table Measures
 			    [_screened_htn])
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: e193faeb-7077-53e3-b8af-96631f3af9dd
+		lineageTag: 44c3f189-cf08-5916-b4cd-3bca649d509d
 
 	measure 'Examined HTN (FY)' =
 			IF([FY loaded],
@@ -285,7 +285,7 @@ table Measures
 			    [_examined_htn])
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: 1a610415-8642-5e31-8bdf-6017fb17ea16
+		lineageTag: e193faeb-7077-53e3-b8af-96631f3af9dd
 
 	measure 'Screened DM (FY)' =
 			IF([FY loaded],
@@ -293,7 +293,7 @@ table Measures
 			    [_screened_dm])
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: cec44dd5-3aa9-51da-8606-580eb6430016
+		lineageTag: 1a610415-8642-5e31-8bdf-6017fb17ea16
 
 	measure 'Examined DM (FY)' =
 			IF([FY loaded],
@@ -301,142 +301,142 @@ table Measures
 			    [_examined_dm])
 		formatString: #,0
 		displayFolder: Base
-		lineageTag: 95cf117a-9484-5df9-aa89-ff53382f6a6c
+		lineageTag: cec44dd5-3aa9-51da-8606-580eb6430016
 
 	measure 'Annual target 30+' = [Pop 30+]
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 272f8cc5-0347-5640-9538-98e4bffed107
+		lineageTag: 95cf117a-9484-5df9-aa89-ff53382f6a6c
 
 	measure 'Target to date' = [Pop 30+] * [Months elapsed] / 12
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 1646c4ef-b804-5784-b4aa-d159b7ef68ba
+		lineageTag: 272f8cc5-0347-5640-9538-98e4bffed107
 
 	measure 'HTN est. burden' = [Pop 30+] * MAX(Params[HtnCaseRate])
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 119d8438-dc52-5828-8585-e2ff509fd9eb
+		lineageTag: 1646c4ef-b804-5784-b4aa-d159b7ef68ba
 
 	measure 'DM est. burden' = [Pop 30+] * MAX(Params[DmCaseRate])
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 6e399fd0-22aa-5a8e-986e-190cf8775826
+		lineageTag: 119d8438-dc52-5828-8585-e2ff509fd9eb
 
 	measure 'HTN+DM treatment target' = [Pop 30+] * MAX(Params[TreatmentShare])
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 6911fd49-c4d7-5eae-9512-4f75761e5d3b
+		lineageTag: 6e399fd0-22aa-5a8e-986e-190cf8775826
 
 	measure 'Cervical target' = [Pop 30+] * MAX(Params[CervicalShare])
 		formatString: #,0
 		displayFolder: Targets
-		lineageTag: 5ad3e082-534c-5fd2-8172-fb85627129d4
+		lineageTag: 6911fd49-c4d7-5eae-9512-4f75761e5d3b
 
 	measure '% HTN screened vs proportionate target' = IF(ISBLANK([Screened HTN (FY)]), BLANK(), 100 * DIVIDE([Screened HTN (FY)] + [Examined HTN (FY)], [Target to date]))
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 389510de-cb74-5783-8cbd-6aa88d15c7bf
+		lineageTag: 5ad3e082-534c-5fd2-8172-fb85627129d4
 
 	measure '% DM screened vs proportionate target' = IF(ISBLANK([Screened DM (FY)]), BLANK(), 100 * DIVIDE([Screened DM (FY)] + [Examined DM (FY)], [Target to date]))
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: b2389363-6eb7-5abe-8511-e4e9af44d3af
+		lineageTag: 389510de-cb74-5783-8cbd-6aa88d15c7bf
 
 	measure '% Cervical screened vs target' = 100 * DIVIDE([_screened_cervical] + [_examined_cervical] + [_via_examination], [Cervical target])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 0b4e3547-3ade-5724-9958-3fa7a03c3ea4
+		lineageTag: b2389363-6eb7-5abe-8511-e4e9af44d3af
 
 	measure '% HTN+DM under treatment vs target' = 100 * DIVIDE([_under_treatment_htn] + [_under_treatment_dm] - [_comorbidity_htn_dm], [HTN+DM treatment target])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: fd94dff7-c63c-5aa6-bdae-b68586f332da
+		lineageTag: 0b4e3547-3ade-5724-9958-3fa7a03c3ea4
 
 	measure '% HTN treatment' = 100 * DIVIDE([_under_treatment_htn], [HTN est. burden])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 3aec78a3-5244-5723-a131-eab0359bda74
+		lineageTag: fd94dff7-c63c-5aa6-bdae-b68586f332da
 
 	measure '% HTN follow-up' = 100 * DIVIDE([_followup_htn], [_under_treatment_htn])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: ca977ecf-204c-503c-b96e-e68aa0f04520
+		lineageTag: 3aec78a3-5244-5723-a131-eab0359bda74
 
 	measure '% BP control' = 100 * DIVIDE([_control_htn], [_under_treatment_htn])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 784e806a-d35c-572c-9db0-75027aad12db
+		lineageTag: ca977ecf-204c-503c-b96e-e68aa0f04520
 
 	measure '% DM treatment' = 100 * DIVIDE([_under_treatment_dm], [DM est. burden])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 9cfb283c-85a5-5fd5-8961-91185cedceb0
+		lineageTag: 784e806a-d35c-572c-9db0-75027aad12db
 
 	measure '% DM follow-up' = 100 * DIVIDE([_followup_dm], [_under_treatment_dm])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 8e4818f0-f75f-5a3b-bb2a-f1cbdd31b23e
+		lineageTag: 9cfb283c-85a5-5fd5-8961-91185cedceb0
 
 	measure '% Glycaemic control' = 100 * DIVIDE([_control_dm], [_under_treatment_dm])
 		formatString: 0.0
 		displayFolder: Indicators
-		lineageTag: 5b4682fe-fe7f-5926-9233-4cdf71415435
+		lineageTag: 8e4818f0-f75f-5a3b-bb2a-f1cbdd31b23e
 
 	measure '% HTN screening' = IF(ISBLANK([Pop 30+]) || ISBLANK([Screened HTN (FY)]), BLANK(), 100 * DIVIDE([Screened HTN (FY)] + [Examined HTN (FY)], [Pop 30+] - [_diagnosed_htn]))
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: 17f4a7f9-e538-581a-a757-f26ce89dc361
+		lineageTag: 5b4682fe-fe7f-5926-9233-4cdf71415435
 
 	measure '% DM screening' = IF(ISBLANK([Pop 30+]) || ISBLANK([Screened DM (FY)]), BLANK(), 100 * DIVIDE([Screened DM (FY)] + [Examined DM (FY)], [Pop 30+] - [_diagnosed_dm]))
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: 3ecdb898-6b48-57af-a55f-c7b1c4ac497f
+		lineageTag: 17f4a7f9-e538-581a-a757-f26ce89dc361
 
 	measure '% Oral cancer screening' = IF(ISBLANK([Pop 30+]) || FALSE(), BLANK(), 100 * DIVIDE([_screened_oral] + [_examined_oral], [Pop 30+] - [_diagnosed_oral]))
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: f7b98c5b-fc4f-51b2-af27-b89ffe567313
+		lineageTag: 3ecdb898-6b48-57af-a55f-c7b1c4ac497f
 
 	measure '% Breast cancer screening' = IF(ISBLANK([Pop 30+]) || FALSE(), BLANK(), 100 * DIVIDE([_screened_breast] + [_examined_breast], [Pop 30+] - [_diagnosed_breast]))
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: c0504973-2058-506d-ac0b-a2561e939b0c
+		lineageTag: f7b98c5b-fc4f-51b2-af27-b89ffe567313
 
 	measure '% Cervical cancer screening' = IF(ISBLANK([Pop 30+]) || FALSE(), BLANK(), 100 * DIVIDE([_screened_cervical] + [_examined_cervical] + [_via_examination], [Pop 30+] - [_diagnosed_cervical]))
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: e54ef7fe-a17c-5aef-b0d2-0b7027673a1e
+		lineageTag: c0504973-2058-506d-ac0b-a2561e939b0c
 
 	measure '% Oral cancer diagnosed' = 100 * DIVIDE([_diagnosed_oral], [_screened_oral] + [_examined_oral])
 		formatString: 0.00
 		displayFolder: Overview
-		lineageTag: cebd0d93-14b0-531c-883c-8e79bd719bbe
+		lineageTag: e54ef7fe-a17c-5aef-b0d2-0b7027673a1e
 
 	measure '% Oral cancer treatment' = 100 * DIVIDE([_under_treatment_oral], [_diagnosed_oral])
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: 5b2ce120-efd9-5910-8765-c3a99dfb40a4
+		lineageTag: cebd0d93-14b0-531c-883c-8e79bd719bbe
 
 	measure '% Breast cancer diagnosed' = 100 * DIVIDE([_diagnosed_breast], [_screened_breast] + [_examined_breast])
 		formatString: 0.00
 		displayFolder: Overview
-		lineageTag: 1fa63ecf-9a5a-53f5-a996-e694dccfe5e0
+		lineageTag: 5b2ce120-efd9-5910-8765-c3a99dfb40a4
 
 	measure '% Breast cancer treatment' = 100 * DIVIDE([_under_treatment_breast], [_diagnosed_breast])
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: f589090f-eaf0-5837-912e-22997b73b14f
+		lineageTag: 1fa63ecf-9a5a-53f5-a996-e694dccfe5e0
 
 	measure '% Cervical cancer diagnosed' = 100 * DIVIDE([_diagnosed_cervical], [_screened_cervical] + [_examined_cervical] + [_via_examination])
 		formatString: 0.00
 		displayFolder: Overview
-		lineageTag: 9738fe0a-a5a8-54a1-8c20-8a685fe4376e
+		lineageTag: f589090f-eaf0-5837-912e-22997b73b14f
 
 	measure '% Cervical cancer treatment' = 100 * DIVIDE([_under_treatment_cervical], [_diagnosed_cervical])
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: 48f98f6f-e485-5084-b04c-17cda3e3d827
+		lineageTag: 9738fe0a-a5a8-54a1-8c20-8a685fe4376e
 
 	measure 'Composite score %' =
 			(  [% HTN screening] + [% DM screening]
@@ -445,13 +445,13 @@ table Measures
 			 + [% Oral cancer screening] + [% Breast cancer screening] + [% Cervical cancer screening]) / 11 + 0
 		formatString: 0.0
 		displayFolder: Overview
-		lineageTag: 8b34b883-797e-50fa-bc57-68eba406f49c
+		lineageTag: 48f98f6f-e485-5084-b04c-17cda3e3d827
 
 	measure 'Provisional note' =
 			IF([Has targets], "Population: approved 30+ targets. KPI extract to " & FORMAT([KPI as of], "dd mmm yyyy") & ", FY reports to " & FORMAT([FY as of], "dd mmm yyyy") & ".",
 			   "Provisional: population is enrolled 30+ (block targets file not loaded). KPI extract to " & FORMAT([KPI as of], "dd mmm yyyy") & ", FY reports to " & FORMAT([FY as of], "dd mmm yyyy") & ".")
 		displayFolder: Overview
-		lineageTag: 2b688b59-c50b-5556-b118-9a515e4db9d7
+		lineageTag: 8b34b883-797e-50fa-bc57-68eba406f49c
 
 	measure 'Points 01' =
 			VAR v = [% HTN screened vs proportionate target]
@@ -463,7 +463,7 @@ table Measures
 			RETURN IF(ISBLANK(v), 0, SWITCH(TRUE(), v > c5, 5, v >= c4, 4, v >= c3, 3, v >= c2, 2, v >= c1, 1, 0))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: f5154b57-ce37-54b6-bed6-9a08b369d418
+		lineageTag: 2b688b59-c50b-5556-b118-9a515e4db9d7
 
 	measure 'Points 02' =
 			VAR v = [% DM screened vs proportionate target]
@@ -475,7 +475,7 @@ table Measures
 			RETURN IF(ISBLANK(v), 0, SWITCH(TRUE(), v > c5, 5, v >= c4, 4, v >= c3, 3, v >= c2, 2, v >= c1, 1, 0))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: d855831b-4b7e-555c-b2c5-3a37d7a31139
+		lineageTag: f5154b57-ce37-54b6-bed6-9a08b369d418
 
 	measure 'Points 05' =
 			VAR v = [% Cervical screened vs target]
@@ -487,7 +487,7 @@ table Measures
 			RETURN IF(ISBLANK(v), 0, SWITCH(TRUE(), v > c5, 5, v >= c4, 4, v >= c3, 3, v >= c2, 2, v >= c1, 1, 0))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: e5453204-ba3a-5821-ba57-1a00a98841dc
+		lineageTag: d855831b-4b7e-555c-b2c5-3a37d7a31139
 
 	measure 'Points 16' =
 			VAR v = [% HTN+DM under treatment vs target]
@@ -499,26 +499,26 @@ table Measures
 			RETURN IF(ISBLANK(v), 0, SWITCH(TRUE(), v > c5, 5, v >= c4, 4, v >= c3, 3, v >= c2, 2, v >= c1, 1, 0))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 44f051f9-9782-5619-b339-ecaafad730ad
+		lineageTag: e5453204-ba3a-5821-ba57-1a00a98841dc
 
 	measure 'Total score' = [Points 01] + [Points 02] + [Points 05] + [Points 16]
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 5259ccd5-5965-5bad-b819-bf0c420873b7
+		lineageTag: 44f051f9-9782-5619-b339-ecaafad730ad
 
 	measure 'Max score' = 5 * COUNTROWS(ALL(Bands))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 9656ec16-0a34-575b-9cf6-abf01d0eab6d
+		lineageTag: 5259ccd5-5965-5bad-b819-bf0c420873b7
 
 	measure 'Score %' = 100 * DIVIDE([Total score], [Max score])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: eeac814f-d408-503b-9982-8b1b3a6a3b23
+		lineageTag: 9656ec16-0a34-575b-9cf6-abf01d0eab6d
 
 	measure Points = [Total score] & " / " & [Max score]
 		displayFolder: Ranking
-		lineageTag: 8a5cd2fa-2712-5096-adbf-e978e00fd805
+		lineageTag: eeac814f-d408-503b-9982-8b1b3a6a3b23
 
 	measure 'Block rank in district' =
 			VAR d = SELECTEDVALUE(Block[DistrictKey])
@@ -527,7 +527,7 @@ table Measures
 			          CALCULATE([Total score], REMOVEFILTERS(District)), [Total score], DESC, SKIP))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 10707d51-9af1-58e2-b282-4a3354f4e7cc
+		lineageTag: 8a5cd2fa-2712-5096-adbf-e978e00fd805
 
 	measure 'Block rank in state' =
 			IF(HASONEVALUE(Block[BlockID]) && NOT ISBLANK([Pop 30+]),
@@ -535,21 +535,21 @@ table Measures
 			          CALCULATE([Total score], REMOVEFILTERS(District)), [Total score], DESC, SKIP))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 9755a817-10f1-5ae3-8106-8a001131ca16
+		lineageTag: 10707d51-9af1-58e2-b282-4a3354f4e7cc
 
 	measure 'District rank in state' =
 			IF(HASONEVALUE(District[DistrictKey]),
 			    RANKX(ALL(District), CALCULATE([Total score], REMOVEFILTERS(Block)), [Total score], DESC, SKIP))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 46c1d8fb-49ea-586d-9265-c1d79d33816d
+		lineageTag: 9755a817-10f1-5ae3-8106-8a001131ca16
 
 	measure 'District rank from bottom' =
 			IF(HASONEVALUE(District[DistrictKey]),
 			    RANKX(ALL(District), CALCULATE([Total score], REMOVEFILTERS(Block)), [Total score], ASC, SKIP))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 618935b3-3119-585f-b824-8cfcec9ee536
+		lineageTag: 46c1d8fb-49ea-586d-9265-c1d79d33816d
 
 	measure 'Block rank from bottom' =
 			IF(HASONEVALUE(Block[BlockID]) && NOT ISBLANK([Pop 30+]),
@@ -557,27 +557,27 @@ table Measures
 			          CALCULATE([Total score], REMOVEFILTERS(District)), [Total score], ASC, SKIP))
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 5f3de593-a885-5637-9199-6081f68579ab
+		lineageTag: 618935b3-3119-585f-b824-8cfcec9ee536
 
 	measure 'Score % top 10 districts' = IF([District rank in state] <= 10, [Score %])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 4982660c-9053-5461-8516-cb64f5859d34
+		lineageTag: 5f3de593-a885-5637-9199-6081f68579ab
 
 	measure 'Score % bottom 10 districts' = IF([District rank from bottom] <= 10, [Score %])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 19088255-36bf-5cc2-ab20-64d47e0521ea
+		lineageTag: 4982660c-9053-5461-8516-cb64f5859d34
 
 	measure 'Score % top 10 blocks' = IF([Block rank in state] <= 10, [Score %])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 835cb71f-aaad-554f-97db-78576d188703
+		lineageTag: 19088255-36bf-5cc2-ab20-64d47e0521ea
 
 	measure 'Score % bottom 10 blocks' = IF([Block rank from bottom] <= 10, [Score %])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: 8572a73d-ce96-5ecf-b0b4-a7935e271ce8
+		lineageTag: 835cb71f-aaad-554f-97db-78576d188703
 
 	measure 'Indicator %' =
 			SWITCH(SELECTEDVALUE(Bands[IndicatorNo]),
@@ -585,107 +585,107 @@ table Measures
 			    5, [% Cervical screened vs target], 16, [% HTN+DM under treatment vs target])
 		formatString: 0.0
 		displayFolder: Ranking
-		lineageTag: 53655367-9f48-54b7-982b-a498fbb61a91
+		lineageTag: 8572a73d-ce96-5ecf-b0b4-a7935e271ce8
 
 	measure 'Indicator points' = SWITCH(SELECTEDVALUE(Bands[IndicatorNo]), 1, [Points 01], 2, [Points 02], 5, [Points 05], 16, [Points 16])
 		formatString: 0
 		displayFolder: Ranking
-		lineageTag: bbd5a920-5c87-5cd0-9df5-f1d0baf73b00
+		lineageTag: 53655367-9f48-54b7-982b-a498fbb61a91
 
 	measure '% HTN screened of enrolled 30+' = 100 * DIVIDE([_screened_htn], [_enrolled_over_30])
 		formatString: 0.0
 		displayFolder: Disease\HTN
-		lineageTag: eafc5de7-c701-5a90-af20-1852eda146ab
+		lineageTag: bbd5a920-5c87-5cd0-9df5-f1d0baf73b00
 
 	measure '% DM screened of enrolled 30+' = 100 * DIVIDE([_screened_dm], [_enrolled_over_30])
 		formatString: 0.0
 		displayFolder: Disease\DM
-		lineageTag: 70920c14-65c8-5e3f-80ab-bdad6ec88676
+		lineageTag: eafc5de7-c701-5a90-af20-1852eda146ab
 
 	measure 'HTN # BP controlled' = [_control_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: cc2d2eff-64d7-51a9-abb2-bb3b48390a3d
+		lineageTag: 70920c14-65c8-5e3f-80ab-bdad6ec88676
 
 	measure 'HTN % BP controlled' = 100 * DIVIDE([_control_htn], [_under_treatment_htn])
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 3aaf05c1-35a1-59b0-92cf-a2ddb40f3d2e
+		lineageTag: cc2d2eff-64d7-51a9-abb2-bb3b48390a3d
 
 	measure 'HTN # Not controlled' = [_followup_htn] - [_control_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: d4d9e26e-9fd9-51d9-8b3d-a4a54ddadb74
+		lineageTag: 3aaf05c1-35a1-59b0-92cf-a2ddb40f3d2e
 
 	measure 'HTN % Not controlled' = 100 * DIVIDE([_followup_htn] - [_control_htn], [_under_treatment_htn])
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 202a7947-cc06-553c-9797-0fb711a8fef6
+		lineageTag: d4d9e26e-9fd9-51d9-8b3d-a4a54ddadb74
 
 	measure 'HTN # No visit' = [_under_treatment_htn] - [_followup_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 482ec060-9a37-5340-a40f-0fa479b54baa
+		lineageTag: 202a7947-cc06-553c-9797-0fb711a8fef6
 
 	measure 'HTN % No visit' = 100 * DIVIDE([_under_treatment_htn] - [_followup_htn], [_under_treatment_htn])
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: dbd6c77c-da18-53dc-99f7-db84117604d8
+		lineageTag: 482ec060-9a37-5340-a40f-0fa479b54baa
 
 	measure 'HTN # Registered' = [_diagnosed_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 113febe5-ad58-58bb-a189-3965b574ade4
+		lineageTag: dbd6c77c-da18-53dc-99f7-db84117604d8
 
 	measure 'HTN # Under care' = [_under_treatment_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 5f8faebb-25a7-5842-8fe1-3a71c93b9055
+		lineageTag: 113febe5-ad58-58bb-a189-3965b574ade4
 
 	measure 'HTN Registered not under treatment' = [_diagnosed_htn] - [_under_treatment_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: d50f4a01-0bd0-52d8-8938-9f2e6e59b176
+		lineageTag: 5f8faebb-25a7-5842-8fe1-3a71c93b9055
 
 	measure 'HTN Treatment cascade' = SWITCH(SELECTEDVALUE(Stage[Order]), 1, [HTN est. burden], 2, [_diagnosed_htn], 3, [_under_treatment_htn], 4, [_control_htn])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 8f42c413-f5d1-5992-9ac5-113289292e9a
+		lineageTag: d50f4a01-0bd0-52d8-8938-9f2e6e59b176
 
 	measure 'HTN BP controlled (trend)' = SUM(KPI_Trend[control_htn])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: a87a19ee-c3b8-51ea-b7bc-314290a05878
+		lineageTag: 8f42c413-f5d1-5992-9ac5-113289292e9a
 
 	measure 'HTN % BP controlled (trend)' = 100 * DIVIDE(SUM(KPI_Trend[control_htn]), SUM(KPI_Trend[under_treatment_htn]))
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 31079832-7487-5c87-b324-b67e5f2823e4
+		lineageTag: a87a19ee-c3b8-51ea-b7bc-314290a05878
 
 	measure 'HTN % Not controlled (trend)' = 100 * DIVIDE(SUM(KPI_Trend[followup_htn]) - SUM(KPI_Trend[control_htn]), SUM(KPI_Trend[under_treatment_htn]))
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: a1ad4ba8-cb50-5e65-a43b-40fe66ac1f80
+		lineageTag: 31079832-7487-5c87-b324-b67e5f2823e4
 
 	measure 'HTN % No visit (trend)' = 100 * DIVIDE(SUM(KPI_Trend[under_treatment_htn]) - SUM(KPI_Trend[followup_htn]), SUM(KPI_Trend[under_treatment_htn]))
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: fbde4e3c-8718-55d7-9de7-6ca6c21b3d23
+		lineageTag: a1ad4ba8-cb50-5e65-a43b-40fe66ac1f80
 
 	measure 'HTN % follow-up (trend)' = 100 * DIVIDE(SUM(KPI_Trend[followup_htn]), SUM(KPI_Trend[under_treatment_htn]))
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 7e40f675-593d-5a15-8e86-86269fb4634a
+		lineageTag: fbde4e3c-8718-55d7-9de7-6ca6c21b3d23
 
 	measure 'HTN - Cumulative registrations' = SUM(KPI_Trend[diagnosed_htn])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 6cb1a8e6-1efb-5de9-a747-75457f0e8987
+		lineageTag: 7e40f675-593d-5a15-8e86-86269fb4634a
 
 	measure 'HTN - Patients under care' = SUM(KPI_Trend[under_treatment_htn])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 17e21a9d-c3d2-55f3-9d88-6e21de533e89
+		lineageTag: 6cb1a8e6-1efb-5de9-a747-75457f0e8987
 
 	measure 'HTN - Monthly registrations' =
 			VAR mo = MAX(KPI_Trend[Month])
@@ -694,167 +694,167 @@ table Measures
 			    SUM(KPI_Trend[diagnosed_htn]) - CALCULATE(SUM(KPI_Trend[diagnosed_htn]), REMOVEFILTERS(KPI_Trend[Month]), KPI_Trend[Month] = prev))
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 78b3c5e9-92ed-5bed-9674-279bce8fe2d5
+		lineageTag: 17e21a9d-c3d2-55f3-9d88-6e21de533e89
 
 	measure 'HTN cascade population' = [Pop 30+]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 5f0843c9-5d56-56c1-b6f8-a883d0e0cdae
+		lineageTag: 78b3c5e9-92ed-5bed-9674-279bce8fe2d5
 
 	measure 'HTN cascade treated' = [_under_treatment_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: fa9a047d-8354-53d3-9fde-a5bb92526364
+		lineageTag: 5f0843c9-5d56-56c1-b6f8-a883d0e0cdae
 
 	measure 'HTN Population not yet under treatment' = [Pop 30+] - [_under_treatment_htn]
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 6efdda9c-fddc-5a87-a3c7-b9f60b95974c
+		lineageTag: fa9a047d-8354-53d3-9fde-a5bb92526364
 
 	measure 'HTN Cumulative screening target due' = ([Pop 30+] - [_under_treatment_htn]) * [Months elapsed] / 12
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 2235ae66-d9ea-594b-8b94-4b49af563bca
+		lineageTag: 6efdda9c-fddc-5a87-a3c7-b9f60b95974c
 
 	measure 'HTN Adults screened (FYTD)' = CALCULATE(SUM(FY_Block[Screened]) + SUM(FY_Block[Examined]) - SUM(FY_Block[Referred]), REMOVEFILTERS(Block), REMOVEFILTERS(District), FY_Block[Disease] = "HTN", TREATAS(VALUES(Block[DistrictKey]), FY_Block[DistrictKey]))
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 2074404c-5e38-5442-8f32-30cd722b19f5
+		lineageTag: 2235ae66-d9ea-594b-8b94-4b49af563bca
 
 	measure 'HTN Screening gap' = MAX([HTN Cumulative screening target due] - [HTN Adults screened (FYTD)], 0)
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: a2432f64-da85-50e9-bd4e-a79debdb3eb5
+		lineageTag: 2074404c-5e38-5442-8f32-30cd722b19f5
 
 	measure 'HTN Diagnosed and treatment initiated (FYTD)' = CALCULATE(SUM(FY_Block[UnderTreatment]), REMOVEFILTERS(Block), REMOVEFILTERS(District), FY_Block[Disease] = "HTN", TREATAS(VALUES(Block[DistrictKey]), FY_Block[DistrictKey]))
 		formatString: #,0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 9949563a-34f5-555f-949f-e1c2a5541dd9
+		lineageTag: a2432f64-da85-50e9-bd4e-a79debdb3eb5
 
 	measure 'HTN c1 Not yet receiving treatment' = IF(SELECTEDVALUE(Pillar[Order]) = 1, [HTN Population not yet under treatment])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: 8567622f-63b1-562d-962b-d0cc698fbc9f
+		lineageTag: 9949563a-34f5-555f-949f-e1c2a5541dd9
 
 	measure 'HTN c1 Already receiving treatment' = IF(SELECTEDVALUE(Pillar[Order]) = 1, [_under_treatment_htn])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: 204b10c8-18a1-5a74-a92a-889b245f0f4b
+		lineageTag: 8567622f-63b1-562d-962b-d0cc698fbc9f
 
 	measure 'HTN c2 Cumulative target due by month-end' = IF(SELECTEDVALUE(Pillar[Order]) = 2, [HTN Cumulative screening target due])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: b1dd5dc6-c28c-57d6-b57f-7b5783afb279
+		lineageTag: 204b10c8-18a1-5a74-a92a-889b245f0f4b
 
 	measure 'HTN c2 Target remaining after this month' = IF(SELECTEDVALUE(Pillar[Order]) = 2, [HTN Population not yet under treatment] - [HTN Cumulative screening target due])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: 2b0de056-81a0-54f9-9c2e-e31efbf7405a
+		lineageTag: b1dd5dc6-c28c-57d6-b57f-7b5783afb279
 
 	measure 'HTN c3 Adults screened (FYTD)' = IF(SELECTEDVALUE(Pillar[Order]) = 3, [HTN Adults screened (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: fb4f012b-2eec-53c1-b40f-8b420eccfacb
+		lineageTag: 2b0de056-81a0-54f9-9c2e-e31efbf7405a
 
 	measure 'HTN c3 Screening gap against cumulative target' = IF(SELECTEDVALUE(Pillar[Order]) = 3, [HTN Screening gap])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: f6969fcd-5fdd-5aaa-912b-4d9f4cd0288c
+		lineageTag: fb4f012b-2eec-53c1-b40f-8b420eccfacb
 
 	measure 'HTN c4 Diagnosed and treatment initiated (FYTD)' = IF(SELECTEDVALUE(Pillar[Order]) = 4, [HTN Diagnosed and treatment initiated (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: 6d522f72-dbe8-5616-a07a-5363ef648db6
+		lineageTag: f6969fcd-5fdd-5aaa-912b-4d9f4cd0288c
 
 	measure 'HTN c4 Remaining screened adults' = IF(SELECTEDVALUE(Pillar[Order]) = 4, [HTN Adults screened (FYTD)] - [HTN Diagnosed and treatment initiated (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\HTN\Cascade
-		lineageTag: 8cee33e1-37ba-5ec0-8bef-679a1696f236
+		lineageTag: 6d522f72-dbe8-5616-a07a-5363ef648db6
 
 	measure 'DM # Blood sugar controlled' = [_control_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 8fc3f2a4-d8f2-52b5-bc18-633b3ca008e7
+		lineageTag: 8cee33e1-37ba-5ec0-8bef-679a1696f236
 
 	measure 'DM % Blood sugar controlled' = 100 * DIVIDE([_control_dm], [_under_treatment_dm])
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 29f1bb44-b59f-570e-8ada-81ca27aaa989
+		lineageTag: 8fc3f2a4-d8f2-52b5-bc18-633b3ca008e7
 
 	measure 'DM # Not controlled' = [_followup_dm] - [_control_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 721f6574-6afc-5c5e-9cc9-13d8857e9be0
+		lineageTag: 29f1bb44-b59f-570e-8ada-81ca27aaa989
 
 	measure 'DM % Not controlled' = 100 * DIVIDE([_followup_dm] - [_control_dm], [_under_treatment_dm])
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 723d9eba-8042-5845-8788-ca2a977c56fb
+		lineageTag: 721f6574-6afc-5c5e-9cc9-13d8857e9be0
 
 	measure 'DM # No visit' = [_under_treatment_dm] - [_followup_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: f997220d-ad1b-568a-827c-334391a7a751
+		lineageTag: 723d9eba-8042-5845-8788-ca2a977c56fb
 
 	measure 'DM % No visit' = 100 * DIVIDE([_under_treatment_dm] - [_followup_dm], [_under_treatment_dm])
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 4157c79e-6eb5-5e77-ace5-4b324f8d2a53
+		lineageTag: f997220d-ad1b-568a-827c-334391a7a751
 
 	measure 'DM # Registered' = [_diagnosed_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 96764a65-dc5d-5b8c-9d60-a08d16d266cb
+		lineageTag: 4157c79e-6eb5-5e77-ace5-4b324f8d2a53
 
 	measure 'DM # Under care' = [_under_treatment_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 55c733a7-6956-5c02-b77f-bdd34d21064d
+		lineageTag: 96764a65-dc5d-5b8c-9d60-a08d16d266cb
 
 	measure 'DM Registered not under treatment' = [_diagnosed_dm] - [_under_treatment_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 595fdfec-ebe2-542c-82c1-b1f329a2b654
+		lineageTag: 55c733a7-6956-5c02-b77f-bdd34d21064d
 
 	measure 'DM Treatment cascade' = SWITCH(SELECTEDVALUE(Stage[Order]), 1, [DM est. burden], 2, [_diagnosed_dm], 3, [_under_treatment_dm], 4, [_control_dm])
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: c0469add-2704-5313-b327-4b465e0ff8f7
+		lineageTag: 595fdfec-ebe2-542c-82c1-b1f329a2b654
 
 	measure 'DM Blood sugar controlled (trend)' = SUM(KPI_Trend[control_dm])
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 61cfca2f-2f67-518a-8915-0cac4967d389
+		lineageTag: c0469add-2704-5313-b327-4b465e0ff8f7
 
 	measure 'DM % Blood sugar controlled (trend)' = 100 * DIVIDE(SUM(KPI_Trend[control_dm]), SUM(KPI_Trend[under_treatment_dm]))
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 6f3d025d-05e0-53a4-9c0e-677f942804dc
+		lineageTag: 61cfca2f-2f67-518a-8915-0cac4967d389
 
 	measure 'DM % Not controlled (trend)' = 100 * DIVIDE(SUM(KPI_Trend[followup_dm]) - SUM(KPI_Trend[control_dm]), SUM(KPI_Trend[under_treatment_dm]))
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 303e9ac7-f392-5c9a-b78f-19bd59d8b576
+		lineageTag: 6f3d025d-05e0-53a4-9c0e-677f942804dc
 
 	measure 'DM % No visit (trend)' = 100 * DIVIDE(SUM(KPI_Trend[under_treatment_dm]) - SUM(KPI_Trend[followup_dm]), SUM(KPI_Trend[under_treatment_dm]))
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: aaeee53f-b7e2-5284-83b7-dbe705e48456
+		lineageTag: 303e9ac7-f392-5c9a-b78f-19bd59d8b576
 
 	measure 'DM % follow-up (trend)' = 100 * DIVIDE(SUM(KPI_Trend[followup_dm]), SUM(KPI_Trend[under_treatment_dm]))
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 5243cbc7-fb8d-5988-bd52-53b3baecdc70
+		lineageTag: aaeee53f-b7e2-5284-83b7-dbe705e48456
 
 	measure 'DM - Cumulative registrations' = SUM(KPI_Trend[diagnosed_dm])
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 9188d1cd-70ff-5803-aaf4-3f193496b946
+		lineageTag: 5243cbc7-fb8d-5988-bd52-53b3baecdc70
 
 	measure 'DM - Patients under care' = SUM(KPI_Trend[under_treatment_dm])
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: c20b4514-0981-54c3-98f8-c864abf2abde
+		lineageTag: 9188d1cd-70ff-5803-aaf4-3f193496b946
 
 	measure 'DM - Monthly registrations' =
 			VAR mo = MAX(KPI_Trend[Month])
@@ -863,109 +863,109 @@ table Measures
 			    SUM(KPI_Trend[diagnosed_dm]) - CALCULATE(SUM(KPI_Trend[diagnosed_dm]), REMOVEFILTERS(KPI_Trend[Month]), KPI_Trend[Month] = prev))
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 0c424ad0-fae1-5796-bcd0-8a062353b4fb
+		lineageTag: c20b4514-0981-54c3-98f8-c864abf2abde
 
 	measure 'DM cascade population' = [Pop 30+]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: a7e3bd32-5e09-58f9-87e8-43be380d7bad
+		lineageTag: 0c424ad0-fae1-5796-bcd0-8a062353b4fb
 
 	measure 'DM cascade treated' = [_under_treatment_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: e3174f8d-ff01-55f3-9fba-75bf343b0b84
+		lineageTag: a7e3bd32-5e09-58f9-87e8-43be380d7bad
 
 	measure 'DM Population not yet under treatment' = [Pop 30+] - [_under_treatment_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 2018b4ac-6747-5a34-bb09-cff4f432cb58
+		lineageTag: e3174f8d-ff01-55f3-9fba-75bf343b0b84
 
 	measure 'DM Cumulative screening target due' = ([Pop 30+] - [_under_treatment_dm]) * [Months elapsed] / 12
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: bcb02a23-6fe2-5461-ab0e-0d0ea7d260c2
+		lineageTag: 2018b4ac-6747-5a34-bb09-cff4f432cb58
 
 	measure 'DM Adults screened (FYTD)' = CALCULATE(SUM(FY_Block[Screened]) + SUM(FY_Block[Examined]) - SUM(FY_Block[Referred]), REMOVEFILTERS(Block), REMOVEFILTERS(District), FY_Block[Disease] = "DM", TREATAS(VALUES(Block[DistrictKey]), FY_Block[DistrictKey]))
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: ce38e48b-5899-5ce7-ac01-abaac1216d0d
+		lineageTag: bcb02a23-6fe2-5461-ab0e-0d0ea7d260c2
 
 	measure 'DM Screening gap' = MAX([DM Cumulative screening target due] - [DM Adults screened (FYTD)], 0)
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 3dfe706c-118b-52bb-bc5c-f89d2c50d7bc
+		lineageTag: ce38e48b-5899-5ce7-ac01-abaac1216d0d
 
 	measure 'DM Diagnosed and treatment initiated (FYTD)' = CALCULATE(SUM(FY_Block[UnderTreatment]), REMOVEFILTERS(Block), REMOVEFILTERS(District), FY_Block[Disease] = "DM", TREATAS(VALUES(Block[DistrictKey]), FY_Block[DistrictKey]))
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 9b04e9ea-5bb9-5357-b977-2b26acbd643d
+		lineageTag: 3dfe706c-118b-52bb-bc5c-f89d2c50d7bc
 
 	measure 'DM c1 Not yet receiving treatment' = IF(SELECTEDVALUE(Pillar[Order]) = 1, [DM Population not yet under treatment])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: df9e7f51-c641-52a1-99bd-19bb777d365f
+		lineageTag: 9b04e9ea-5bb9-5357-b977-2b26acbd643d
 
 	measure 'DM c1 Already receiving treatment' = IF(SELECTEDVALUE(Pillar[Order]) = 1, [_under_treatment_dm])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: 7fe986c4-941f-5be7-9772-4280cc93878d
+		lineageTag: df9e7f51-c641-52a1-99bd-19bb777d365f
 
 	measure 'DM c2 Cumulative target due by month-end' = IF(SELECTEDVALUE(Pillar[Order]) = 2, [DM Cumulative screening target due])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: b932887b-a683-5603-a076-47d3ba0eb862
+		lineageTag: 7fe986c4-941f-5be7-9772-4280cc93878d
 
 	measure 'DM c2 Target remaining after this month' = IF(SELECTEDVALUE(Pillar[Order]) = 2, [DM Population not yet under treatment] - [DM Cumulative screening target due])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: fec27dcc-6dbe-569e-8c40-e850fc3d7176
+		lineageTag: b932887b-a683-5603-a076-47d3ba0eb862
 
 	measure 'DM c3 Adults screened (FYTD)' = IF(SELECTEDVALUE(Pillar[Order]) = 3, [DM Adults screened (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: b38ad369-1151-5c47-bf76-0b2b3ea6b6d2
+		lineageTag: fec27dcc-6dbe-569e-8c40-e850fc3d7176
 
 	measure 'DM c3 Screening gap against cumulative target' = IF(SELECTEDVALUE(Pillar[Order]) = 3, [DM Screening gap])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: b9243729-e1cb-5c91-a0a9-5c6429736fee
+		lineageTag: b38ad369-1151-5c47-bf76-0b2b3ea6b6d2
 
 	measure 'DM c4 Diagnosed and treatment initiated (FYTD)' = IF(SELECTEDVALUE(Pillar[Order]) = 4, [DM Diagnosed and treatment initiated (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: 03ab7766-6f95-5954-bee1-66ff4a22c2d4
+		lineageTag: b9243729-e1cb-5c91-a0a9-5c6429736fee
 
 	measure 'DM c4 Remaining screened adults' = IF(SELECTEDVALUE(Pillar[Order]) = 4, [DM Adults screened (FYTD)] - [DM Diagnosed and treatment initiated (FYTD)])
 		formatString: #,0
 		displayFolder: HEARTS360\DM\Cascade
-		lineageTag: 6e8b294d-3624-5643-afe2-eb0a4bb3dd9e
+		lineageTag: 03ab7766-6f95-5954-bee1-66ff4a22c2d4
 
 	measure 'Patients with both hypertension and diabetes' = [_comorbidity_htn_dm]
 		formatString: #,0
 		displayFolder: HEARTS360\DM
-		lineageTag: 934e1590-5c66-5d6a-bb54-4b7907fd6b06
+		lineageTag: 6e8b294d-3624-5643-afe2-eb0a4bb3dd9e
 
 	measure '% of registered DM patients who also have HTN' = 100 * DIVIDE([_comorbidity_htn_dm], [_diagnosed_dm])
 		formatString: 0.0
 		displayFolder: HEARTS360\DM
-		lineageTag: 427c0a43-5241-51d1-8fb2-bdbc3459e4e5
+		lineageTag: 934e1590-5c66-5d6a-bb54-4b7907fd6b06
 
 	measure '% Screened (enrolled 30+) HTN' = 100 * DIVIDE([_screened_htn], [_enrolled_over_30])
 		formatString: 0.0
 		displayFolder: HEARTS360\HTN
-		lineageTag: 4b67091e-be85-5650-a845-20fcfc5585aa
+		lineageTag: 427c0a43-5241-51d1-8fb2-bdbc3459e4e5
 
 	measure 'Check 1 Diagnosed = under treatment' = IF([_diagnosed_htn] = [_under_treatment_htn] && [_diagnosed_dm] = [_under_treatment_dm] && [_diagnosed_htn] > 0, "Yes")
 		displayFolder: Data quality
-		lineageTag: f06335ea-e655-5983-b47b-472e2e4e2af0
+		lineageTag: 4b67091e-be85-5650-a845-20fcfc5585aa
 
 	measure 'Check 2 Under treatment > diagnosed' = IF([_under_treatment_htn] > [_diagnosed_htn] || [_under_treatment_dm] > [_diagnosed_dm], "Yes")
 		displayFolder: Data quality
-		lineageTag: cedf784a-d875-5c6c-8a8a-a2f169065f86
+		lineageTag: f06335ea-e655-5983-b47b-472e2e4e2af0
 
 	measure 'Check 7 Achievement > 150%' = IF(MAX(MAX([% HTN screened vs proportionate target], [% DM screened vs proportionate target]), [% Cervical screened vs target]) > 150, "Yes")
 		displayFolder: Data quality
-		lineageTag: 48281054-a17a-5c0e-a31c-f16326256d3e
+		lineageTag: cedf784a-d875-5c6c-8a8a-a2f169065f86
 
 	measure '# Flags' =
 			VAR n = SUMX(VALUES(Block[BlockID]),
@@ -974,42 +974,42 @@ table Measures
 			RETURN IF(n > 0, n)
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: a239d9ab-01cc-51f0-88be-914034fae3c7
+		lineageTag: 48281054-a17a-5c0e-a31c-f16326256d3e
 
 	measure '# Blocks Diagnosed = under treatment' = COUNTROWS(FILTER(VALUES(Block[BlockID]), NOT ISBLANK([Check 1 Diagnosed = under treatment]))) + 0
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: 74bd037c-2ec2-5522-9212-13dd18f5fb84
+		lineageTag: a239d9ab-01cc-51f0-88be-914034fae3c7
 
 	measure '# Blocks Under treatment > diagnosed' = COUNTROWS(FILTER(VALUES(Block[BlockID]), NOT ISBLANK([Check 2 Under treatment > diagnosed]))) + 0
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: 07ab4988-3ba5-565f-b96f-792f6b64639d
+		lineageTag: 74bd037c-2ec2-5522-9212-13dd18f5fb84
 
 	measure '# Blocks Achievement > 150%' = COUNTROWS(FILTER(VALUES(Block[BlockID]), NOT ISBLANK([Check 7 Achievement > 150%]))) + 0
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: 017068a7-4de5-5b9c-b238-a2c3c5aa8b7a
+		lineageTag: 07ab4988-3ba5-565f-b96f-792f6b64639d
 
 	measure '# Blocks with any flag' = COUNTROWS(FILTER(VALUES(Block[BlockID]), NOT ISBLANK([# Flags]))) + 0
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: 2a0ae648-0cfe-53a4-b828-cb98936502c8
+		lineageTag: 017068a7-4de5-5b9c-b238-a2c3c5aa8b7a
 
 	measure '# Blocks' = COUNTROWS(Block)
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: d81dec9c-9c31-5597-a753-8287f4afce79
+		lineageTag: 2a0ae648-0cfe-53a4-b828-cb98936502c8
 
 	measure '# Blocks with a value' = COUNTROWS(FILTER(VALUES(Block[BlockID]), NOT ISBLANK([Indicator %]))) + 0
 		formatString: 0
 		displayFolder: Data quality
-		lineageTag: 6c392e37-568f-5c33-b91d-dd24d3648b3b
+		lineageTag: d81dec9c-9c31-5597-a753-8287f4afce79
 
 	column Dummy
 		dataType: string
 		isHidden
-		lineageTag: 9642f256-43e6-51d9-a86c-27aaef0c2b86
+		lineageTag: 6c392e37-568f-5c33-b91d-dd24d3648b3b
 		summarizeBy: none
 		sourceColumn: Dummy
 
