@@ -25,12 +25,12 @@ class ImportVersion1(BaseImportVersion):
 
     @classmethod
     def check_files(cls, names: list[str]) -> str | None:
-        # The v2 indicators file would be skipped here as an unknown CSV and
+        # The v2 or V3 indicators file would be skipped here as an unknown CSV and
         # the zip reported as imported with no data.
         if INDICATORS_FILE in map(str.lower, names):
             return (
-                f'{INDICATORS_FILE} is a version 2 file but metadata.json has '
-                'import_export_version 1; set it to 2'
+                f'{INDICATORS_FILE} is a version 2/3 file but metadata.json has '
+                'import_export_version 1; set it to 2 or 3'
             )
         return None
 

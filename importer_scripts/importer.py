@@ -17,7 +17,7 @@ import psycopg2
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from import_versions import check_zip_files, get_importer
+from import_versions import check_zip_files, get_importer, zip_content_hash
 from import_versions.base import BaseImportVersion
 from orgunit_mapping import MappingRule, load_mapping_config
 
@@ -556,11 +556,45 @@ def import_zip_file(
             )
 
         importer = get_importer(version)
+        if hasattr(importer, 'delete_previous_data'):  # v3 clears only the indicators it carries
+            importer.delete_previous_data(conn, source_key, extract_dir, metadata)
+        else:
+            BaseImportVersion.delete_source_data(conn, source_key)
         importer.import_zip(conn, extract_dir, metadata, mapping_rules=mapping_rules)
         return importer.warnings
 
     finally:
         shutil.rmtree(extract_dir, ignore_errors=True)
+
+
+def get_saved_signatures() -> dict[str, str]:
+    """source_key -> signature saved by the last import of each source that still has data
+    (import_source_control.loaded_signature: "<zip content hash>|<mapping flag>|<mapping rules>")."""
+    try:
+        with psycopg2.connect(**DB_CONNECTION_PARAMS) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    'SELECT source_key, loaded_signature FROM heart360tk_reporting.import_source_control '
+                    "WHERE data_status = 'data_loaded' AND loaded_signature IS NOT NULL"
+                )
+                return dict(cur.fetchall())
+    except Exception as e:
+        log.warning('Could not read saved import signatures (will import everything): %s', e)
+        return {}
+
+
+def set_loaded_signature(source_key: str, signature: str | None) -> None:
+    try:
+        with psycopg2.connect(**DB_CONNECTION_PARAMS) as conn:
+            conn.autocommit = True
+            with conn.cursor() as cur:
+                cur.execute(
+                    'UPDATE heart360tk_reporting.import_source_control '
+                    'SET loaded_signature = %s WHERE source_key = %s',
+                    (signature, source_key),
+                )
+    except Exception as e:
+        log.warning('Could not save loaded signature (non-fatal): %s', e)
 
 
 def run_import():
@@ -669,15 +703,49 @@ def run_import():
             len(downloaded),
         )
 
+        # A source is imported again only when its zip content, indicators or mapping rules
+        # differ from what its last import saved. A zip without a signature always imports.
+        signatures = {}
+        for zip_name, local_zip_path in valid_zips:
+            source_key = read_zip_source_key(local_zip_path)
+            try:
+                content_hash = zip_content_hash(metadata_version(read_zip_metadata(local_zip_path)), local_zip_path)
+            except Exception as e:
+                # e.g. a damaged data file: the import below reports it for this zip only.
+                log.warning('  Could not hash %s (it will be imported): %s', zip_name, e)
+                content_hash = None
+            rules = '; '.join(rule.describe() for rule in mapping_config.get(source_key, []))
+            # bool(mapping_config) keeps the 'Unmapped by design' / 'Missing central mapping' note in step.
+            signatures[source_key] = content_hash and f'{content_hash}|{bool(mapping_config)}|{rules}'
+        saved_signatures = get_saved_signatures()
+        changed_keys = {
+            key for key, signature in signatures.items()
+            if signature is None or saved_signatures.get(key) != signature
+        }
+        if not changed_keys:
+            log.info('Zip contents and mapping unchanged since the last import — nothing to import.')
+            return
+
+        # A zip with no signature (its version never skips, or it could not be hashed)
+        # is imported every run; it is not a changed zip.
+        always_keys = {key for key in changed_keys if signatures[key] is None}
         log.info(
-            'Phase 3 — Truncating reporting tables and importing %d zip file(s)...',
+            'Phase 3 — Importing %d of %d zip file(s): %d changed, %d always re-imported '
+            '(version does not skip unchanged zips), %d unchanged and skipped...',
+            len(changed_keys),
             len(valid_zips),
+            len(changed_keys) - len(always_keys),
+            len(always_keys),
+            len(valid_zips) - len(changed_keys),
         )
         with infrastructure_layer(SOURCE_POSTGRES):
             conn = psycopg2.connect(**DB_CONNECTION_PARAMS)
             conn.autocommit = False
-            BaseImportVersion.truncate_reporting_tables(conn)
-            conn.commit()
+            if not saved_signatures:
+                # Nothing was loaded by a signature-aware import (first run, after a purge
+                # everything, or after an upgrade): start from empty tables.
+                BaseImportVersion.truncate_reporting_tables(conn)
+                conn.commit()
 
         imported_count = 0
         for zip_name, local_zip_path in valid_zips:
@@ -690,7 +758,12 @@ def run_import():
                 if source_key in paused_keys:
                     log.info('  [SKIPPED] %s (source_key=%s is paused)', zip_name, source_key)
                     continue
+                if source_key not in changed_keys:
+                    log.info('  [UNCHANGED] %s (source_key=%s)', zip_name, source_key)
+                    continue
 
+                # The old data is cleared inside the import's own transaction (by the
+                # version importer), so a failed import keeps it.
                 warnings = import_zip_file(conn, local_zip_path, source_key, mapping_config)
                 conn.commit()
 
@@ -713,6 +786,7 @@ def run_import():
                     review_note = 'Missing central mapping'
                 
                 update_import_source_control(source_key, 'data_loaded', review_note)
+                set_loaded_signature(source_key, signatures.get(source_key))
                 imported_count += 1
                 log.info(
                     '  Imported %s (source_key=%s) in %.2fs',
@@ -742,7 +816,7 @@ def run_import():
             log.info(
                 '=== Import job complete — %d/%d zip(s) imported in %.2fs ===',
                 imported_count,
-                len(valid_zips),
+                len(changed_keys),
                 duration,
             )
 
