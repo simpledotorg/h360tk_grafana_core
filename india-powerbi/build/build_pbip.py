@@ -1026,11 +1026,21 @@ def build_report():
     write(os.path.join(RP, "report.json"), json.dumps(report, indent=2) + "\n")
 
 
+def platform(folder, kind):
+    """.platform file so a Fabric workspace connected to this Git repo recognises the item (browser-only route)."""
+    write(os.path.join(folder, ".platform"), json.dumps({
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+        "metadata": {"type": kind, "displayName": NAME},
+        "config": {"version": "2.0", "logicalId": str(uuid.uuid5(uuid.NAMESPACE_URL, f"npncd/{kind}"))}}, indent=2) + "\n")
+
+
 def build_pbip():
+    platform(SM, "SemanticModel")
+    platform(RP, "Report")
     write(os.path.join(ROOT, f"{NAME}.pbip"), json.dumps(
         {"version": "1.0", "artifacts": [{"report": {"path": f"{NAME}.Report"}}],
          "settings": {"enableAutoRecovery": True}}, indent=2) + "\n")
-    write(os.path.join(ROOT, ".gitignore"), "**/.pbi/localSettings.json\n**/.pbi/cache.abf\n")
+    write(os.path.join(ROOT, ".gitignore"), "**/.pbi/localSettings.json\n**/.pbi/cache.abf\n__pycache__/\n")
 
 
 if __name__ == "__main__":

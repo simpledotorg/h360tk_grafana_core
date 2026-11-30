@@ -53,3 +53,22 @@ You need **Power BI Desktop** (free, from the Microsoft Store).
 There is no separate login for Power BI. Use your own Microsoft or Power BI account.
 
 See `README.md` for the monthly upload steps and how the report works.
+
+## C. Power BI in the browser only (no Desktop)
+
+The browser can't open a `.pbip` file. It can load this project straight from GitHub through **Fabric Git integration**. This needs a workspace on Fabric or Premium capacity (a Fabric trial works) and admin rights on that workspace.
+
+1. **Put the data in SharePoint or OneDrive for Business.** Upload the `sample-data` folder (`1 KPI extract`, `2 HTN FY report`, `3 DM FY report`, `Targets`) to a document library.
+2. **Connect the workspace to GitHub.**
+   - Open the workspace and go to *Workspace settings > Git integration*.
+   - Connect GitHub with a personal access token that can read `simpledotorg/h360tk_grafana_core`.
+   - Choose branch `h360-426-kca1bm` and folder `india-powerbi`, then **Connect and sync**. The `NPNCD-Rajasthan` semantic model and report appear in the workspace.
+3. **Point the model at the data.**
+   - Open the semantic model and go to *Settings > Parameters*.
+   - Set **SharePointSite**, for example `https://<tenant>.sharepoint.com/sites/<site>`.
+   - Set **SharePointFolder** to text in the folder path, such as the folder name you uploaded.
+   - Leave DataFolder as it is.
+4. *Settings > Data source credentials*: sign in with **OAuth2**. Then **Refresh now**, and set a scheduled refresh if you want one.
+5. **Open the report and Share it.** That gives you the link to send.
+
+If the refresh asks for a gateway because of the local-folder option, tell the RTSL data team or Claude. A SharePoint-only copy of the model can be generated.

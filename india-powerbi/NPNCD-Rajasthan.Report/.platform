@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "NPNCD-Rajasthan"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ced902be-346a-5052-ab2a-0087f7d60a1a"
+  }
+}
