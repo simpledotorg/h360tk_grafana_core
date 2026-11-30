@@ -29,6 +29,12 @@ You need **Docker Desktop**, installed and running.
    Start on **NP-NCD Overview**. The other dashboards are under *Dashboards*.
 6. To stop, run `docker compose down`. To stop and delete all loaded data, run `docker compose down -v`.
 
+**If the Grafana password doesn't work:**
+1. **Check that you're on the right Grafana.** If another Grafana, such as the HEARTS360 toolkit, already uses port 3000, the browser opens that one. Run `docker compose ps` in this folder and use the port shown for the `grafana` service.
+2. **Reset the password.** Grafana sets the admin password only the first time it starts. If it started earlier with another password, `.env` no longer applies. Run:
+   `docker compose exec grafana grafana cli admin reset-admin-password NewPassword123`
+   Then log in as `admin` / `NewPassword123`.
+
 If ports 3000 or 8080 are already in use, change them in `docker-compose.yml`. For example, `"3300:3000"` for Grafana and `"8380:80"` for uploads, then use those port numbers in the browser.
 
 ## B. Power BI prototype (Windows)
