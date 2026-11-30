@@ -1,0 +1,49 @@
+# Run both dashboards on your laptop
+
+Neither dashboard has a web link yet. The Grafana version only ran inside a cloud workspace that can't be reached from outside, and the Power BI version hasn't been published. Follow these steps to open both on your own machine.
+
+## A. Grafana: your colleague's package (Mac or Windows)
+
+You need **Docker Desktop**, installed and running.
+
+1. Unzip `Rajasthan_NPNCD_Grafana_Package.zip` and open a terminal in the `Rajasthan_NPNCD_Grafana Package` folder.
+2. Run `cp .env.example .env`. On Windows, use `copy .env.example .env`. You can change the 4 passwords in `.env` if you like.
+3. Run `docker compose up -d --build`. The first start takes a few minutes, because Docker downloads Postgres, Grafana and the uploader.
+4. **Upload the data** at http://localhost:8080.
+   - User: `admin`
+   - Password: the value of `FILEBROWSER_ADMIN_PASSWORD` (`change-me-four` by default)
+
+   Put each file in its folder:
+
+   | Folder | File |
+   |---|---|
+   | `1 KPI extract` | `all_disease_kpi_…csv` |
+   | `2 HTN FY report` | `HTN_FY…xlsx` |
+   | `3 DM FY report` | `DM_FY…xlsx` |
+
+   Before uploading the FY files, rename them so the name has a date, for example `HTN_FY till 31 Oct 2026.xlsx`. If there is no date in the name, the file is dated the day you upload it. Each file loads within a minute. Check the `results` folder for a note on each file.
+5. **Open the dashboards** at http://localhost:3000.
+   - User: `admin`
+   - Password: the value of `GF_SECURITY_ADMIN_PASSWORD` (`change-me-three` by default)
+
+   Start on **NP-NCD Overview**. The other dashboards are under *Dashboards*.
+6. To stop, run `docker compose down`. To stop and delete all loaded data, run `docker compose down -v`.
+
+If ports 3000 or 8080 are already in use, change them in `docker-compose.yml`. For example, `"3300:3000"` for Grafana and `"8380:80"` for uploads, then use those port numbers in the browser.
+
+## B. Power BI prototype (Windows)
+
+You need **Power BI Desktop** (free, from the Microsoft Store).
+
+1. Get the branch `h360-426-kca1bm` of `simpledotorg/h360tk_grafana_core`. On GitHub: *Code > Download ZIP* for that branch, or use `git clone`.
+2. Double-click `india-powerbi/NPNCD-Rajasthan.pbip`. If Desktop asks, turn on *File > Options > Preview features > Power BI Project (.pbip)* and restart.
+3. Go to *Home > Transform data > Edit parameters*. Set **DataFolder** to the full path of the `india-powerbi\sample-data` folder, for example `C:\Users\you\Downloads\h360tk_grafana_core\india-powerbi\sample-data`. Choose **OK**, then **Refresh**.
+4. **Smoke test.** Check three numbers against Grafana:
+   - Overview, HTN % Screening: **52.8%**
+   - Overview, composite score for Ajmer: **57.4**
+   - Block Ranking, Ajmer: the points for one block
+5. **To get a link others can open:** *Home > Publish* to a Power BI workspace, then *Share* the report. Viewers need Power BI Pro, unless the workspace is on Premium or Fabric capacity.
+
+There is no separate login for Power BI. Use your own Microsoft or Power BI account.
+
+See `README.md` for the monthly upload steps and how the report works.

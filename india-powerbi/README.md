@@ -94,6 +94,7 @@ The **District** slicer at the top carries across pages. Click any bar to cross-
 
 | Path | What |
 |---|---|
+| `RUN-ON-LAPTOP.md` | How to run the Grafana package and open this report on your own machine |
 | `NPNCD-Rajasthan.pbip`, `*.SemanticModel/`, `*.Report/` | The Power BI project (TMDL model and report) |
 | `build/build_pbip.py` | Generates the project. Edit this and re-run it, or edit in Desktop and save |
 | `validate/reference.py`, `validate/check.py`, `validate/RESULTS.md` | Same logic in Python, compared with Grafana's Postgres views (`validate/golden/`) |
