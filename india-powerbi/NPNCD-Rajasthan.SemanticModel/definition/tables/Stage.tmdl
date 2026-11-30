@@ -1,0 +1,41 @@
+table Stage
+	lineageTag: e654fbf3-c8e0-5016-9c9d-eb57c72f96e6
+
+	column Order
+		dataType: int64
+		lineageTag: aa761be8-2563-5e36-8b17-6adc9c702e28
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column HTN
+		dataType: string
+		lineageTag: f76ff4ae-26be-520b-bd33-bd9acff50923
+		summarizeBy: none
+		sourceColumn: HTN
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column DM
+		dataType: string
+		lineageTag: 0dab555c-7378-59b1-92e8-42470ceae4ab
+		summarizeBy: none
+		sourceColumn: DM
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Stage = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Order = Int64.Type, HTN = text, DM = text],
+				        {{1, "Estimated", "Estimated"}, {2, "Registered", "Registered"}, {3, "Under care", "Under care"},
+				         {4, "BP controlled", "Blood sugar controlled"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

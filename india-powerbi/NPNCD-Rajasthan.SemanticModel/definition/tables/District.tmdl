@@ -1,0 +1,31 @@
+table District
+	lineageTag: 799301dd-1568-5261-b260-87941c08ff32
+
+	column District
+		dataType: string
+		lineageTag: 3276436f-4862-5413-ac2a-a49341dc8fd4
+		summarizeBy: none
+		sourceColumn: District
+
+		annotation SummarizationSetBy = Automatic
+
+	column DistrictKey
+		dataType: string
+		isHidden
+		lineageTag: 0a344c6b-1dc3-550e-9548-9f959f75f755
+		summarizeBy: none
+		sourceColumn: DistrictKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition District = m
+		mode: import
+		source =
+				let
+				    Grouped = Table.Group(KPI_Latest, {"DistrictKey"}, {{"District", each List.Min([District]), type text}}),
+				    Sorted = Table.Sort(Grouped, {{"District", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

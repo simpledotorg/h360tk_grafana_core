@@ -1,0 +1,16 @@
+relationship 002ac1e3-cb24-54c9-9742-71260e23d0c3
+	fromColumn: Block.DistrictKey
+	toColumn: District.DistrictKey
+
+relationship 7d1e687e-9f2d-5df2-abc4-c3d0f784237b
+	fromColumn: KPI_Village.BlockID
+	toColumn: Block.BlockID
+
+relationship 6a2b59a9-4879-575b-81de-c687d9414c24
+	fromColumn: KPI_Trend.DistrictKey
+	toColumn: District.DistrictKey
+
+relationship afc28cd7-52bc-556b-9990-8b872a54d2e8
+	fromColumn: FY_Block.BlockID
+	toColumn: Block.BlockID
+

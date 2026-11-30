@@ -1,0 +1,95 @@
+table Bands
+	lineageTag: 3fead7b9-20b5-55bd-9df7-2e864f69a2c0
+
+	column IndicatorNo
+		dataType: int64
+		lineageTag: 448cc08c-e74c-5c44-8964-61e9076815f4
+		summarizeBy: none
+		sourceColumn: IndicatorNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: dee9b278-cd58-55f8-ab3b-5eae848302e1
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Indicator
+		dataType: string
+		lineageTag: d025d8a4-3acb-5e9e-9baa-916507b61e51
+		summarizeBy: none
+		sourceColumn: Indicator
+		sortByColumn: IndicatorNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cut5
+		dataType: double
+		lineageTag: ad119d98-9120-56de-8735-e47572117666
+		summarizeBy: none
+		sourceColumn: Cut5
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cut4
+		dataType: double
+		lineageTag: 7b6d1b73-3c28-5a3f-8d72-322436936f5f
+		summarizeBy: none
+		sourceColumn: Cut4
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cut3
+		dataType: double
+		lineageTag: dd581d4b-3cbd-5031-846d-dd9fd4040825
+		summarizeBy: none
+		sourceColumn: Cut3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cut2
+		dataType: double
+		lineageTag: 8b11991d-ec09-59fd-8682-0911721f0e5c
+		summarizeBy: none
+		sourceColumn: Cut2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cut1
+		dataType: double
+		lineageTag: 9f9d2fc0-ae6c-5725-b779-759cf0988bca
+		summarizeBy: none
+		sourceColumn: Cut1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Basis
+		dataType: string
+		lineageTag: e40523b1-c28e-5f14-839d-6348af74cc1c
+		summarizeBy: none
+		sourceColumn: Basis
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bands = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [IndicatorNo = Int64.Type, Code = text, Indicator = text, Cut5 = number, Cut4 = number,
+				                                Cut3 = number, Cut2 = number, Cut1 = number, Basis = text],
+				        {{1, "htn_screened", "HTN screened in this FY against proportionate target", 90, 80, 70, 60, 50,
+				          "FY HTN report: screened + examined vs 30+ target x months elapsed / 12"},
+				         {2, "dm_screened", "DM screened in this FY against proportionate target", 90, 80, 70, 60, 50,
+				          "FY DM report: screened + examined vs 30+ target x months elapsed / 12"},
+				         {5, "cervical_screened", "Cervical cancer screening against target", 50, 40, 30, 20, 10,
+				          "Cumulative KPI extract: screened + examined + VIA vs 49% of 30+ target"},
+				         {16, "htn_dm_treatment", "HTN and DM under treatment against target", 70, 60, 50, 40, 30,
+				          "Cumulative KPI extract: HTN + DM under treatment - co-morbid vs 20% of 30+ target"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

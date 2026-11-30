@@ -1,0 +1,143 @@
+table FY_Block
+	lineageTag: 23fb4320-2fd4-5aff-9d02-b823ca378053
+
+	column Disease
+		dataType: string
+		lineageTag: 4560fd74-2467-5bff-a8c9-8769ec1b7361
+		summarizeBy: none
+		sourceColumn: Disease
+
+		annotation SummarizationSetBy = Automatic
+
+	column AsOf
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ba403a3a-39b4-52df-a19c-5a8fa4f2c229
+		summarizeBy: none
+		sourceColumn: AsOf
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		lineageTag: 7153da87-5f7a-5bbd-8c0a-8be0b2a47300
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column District
+		dataType: string
+		lineageTag: 72b6bbfc-1179-5784-beb1-005ae97f44f5
+		summarizeBy: none
+		sourceColumn: District
+
+		annotation SummarizationSetBy = Automatic
+
+	column Block
+		dataType: string
+		lineageTag: 948f5ff5-e929-54b9-befd-e5fa4ad25518
+		summarizeBy: none
+		sourceColumn: Block
+
+		annotation SummarizationSetBy = Automatic
+
+	column DistrictKey
+		dataType: string
+		isHidden
+		lineageTag: a60c6323-dadf-5450-b543-a1d043419eb7
+		summarizeBy: none
+		sourceColumn: DistrictKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BlockKey
+		dataType: string
+		isHidden
+		lineageTag: 4f8e08aa-1ab3-58e4-94b9-8cf23062b71d
+		summarizeBy: none
+		sourceColumn: BlockKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BlockID
+		dataType: string
+		isHidden
+		lineageTag: a2389d44-691b-58ea-a8e2-40de40fb1fef
+		summarizeBy: none
+		sourceColumn: BlockID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Screened
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9432ad61-7b3d-5c75-8578-260538569fff
+		summarizeBy: sum
+		sourceColumn: Screened
+
+		annotation SummarizationSetBy = Automatic
+
+	column Referred
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7c7b9f90-0909-59aa-a383-066197165925
+		summarizeBy: sum
+		sourceColumn: Referred
+
+		annotation SummarizationSetBy = Automatic
+
+	column Examined
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3d83c71d-19e6-5c68-914f-9a9ae85925ac
+		summarizeBy: sum
+		sourceColumn: Examined
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnderTreatment
+		dataType: int64
+		formatString: #,0
+		lineageTag: e22f89ad-1fd8-52d5-9c38-ef97048e1e05
+		summarizeBy: sum
+		sourceColumn: UnderTreatment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FY_Block = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(FilesIndex, each [Report] = "HTN FY report" or [Report] = "DM FY report"),
+				    LatestDate = if Table.IsEmpty(Files) then null else List.Max(Files[AsOf]),
+				    Latest = Table.SelectRows(Files, each [AsOf] = LatestDate),
+				    WithData = Table.AddColumn(Latest, "Data", each
+				        let
+				            Book = Excel.Workbook([Content], true, true),
+				            Sheet = Table.SelectRows(Book, each [Kind] = "Sheet" and Text.EndsWith(Text.Lower([Name]), "taluka")){0}[Data],
+				            Trimmed = Table.TransformColumnNames(Sheet, Text.Trim),
+				            Selected = Table.SelectColumns(Trimmed,
+				                {"District", "Taluka", "Screened", "Referred By Screening", "Examined", "Under Treatment"}, MissingField.UseNull)
+				        in
+				            Selected),
+				    Expanded = Table.ExpandTableColumn(Table.SelectColumns(WithData, {"Report", "AsOf", "Name", "Data"}), "Data",
+				        {"District", "Taluka", "Screened", "Referred By Screening", "Examined", "Under Treatment"}),
+				    Renamed = Table.RenameColumns(Expanded, {{"Taluka", "Block"}, {"Referred By Screening", "Referred"},
+				        {"Under Treatment", "UnderTreatment"}, {"Name", "SourceFile"}}),
+				    CleanText = Table.TransformColumns(Renamed, {{"District", fnClean, type text}, {"Block", fnClean, type text}}),
+				    NoTotals = Table.SelectRows(CleanText, each [District] <> "" and [Block] <> "" and Text.Lower([District]) <> "total"),
+				    Numbers = Table.TransformColumns(NoTotals,
+				        List.Transform({"Screened", "Referred", "Examined", "UnderTreatment"}, (c) => {c, each try Int64.From(_) otherwise null, Int64.Type})),
+				    Disease = Table.AddColumn(Numbers, "Disease", each if [Report] = "HTN FY report" then "HTN" else "DM", type text),
+				    Keys = Table.AddColumn(Table.AddColumn(Disease, "DistrictKey", each Text.Upper([District]), type text),
+				                           "BlockKey", each Text.Upper([Block]), type text),
+				    WithId = Table.AddColumn(Keys, "BlockID", each [DistrictKey] & "|" & [BlockKey], type text),
+				    Result = Table.SelectColumns(WithId, {"Disease", "AsOf", "SourceFile", "District", "Block", "DistrictKey", "BlockKey",
+				        "BlockID", "Screened", "Referred", "Examined", "UnderTreatment"}),
+				    Typed = Table.TransformColumnTypes(Result, {{"AsOf", type date}, {"SourceFile", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,122 @@
+table KPI_Trend
+	lineageTag: 7c460218-e75f-5268-88ce-0cef823e3467
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 45a63f77-3617-52bf-9979-942c623d1fc3
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column District
+		dataType: string
+		lineageTag: edf4194f-4c6a-5d23-9ace-c5364b6bf4eb
+		summarizeBy: none
+		sourceColumn: District
+
+		annotation SummarizationSetBy = Automatic
+
+	column DistrictKey
+		dataType: string
+		isHidden
+		lineageTag: 61c63677-baae-5cef-9b8e-33ebf4ac8421
+		summarizeBy: none
+		sourceColumn: DistrictKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnosed_htn
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4cb3ced1-1d28-508a-a1cd-42029f582056
+		summarizeBy: sum
+		sourceColumn: diagnosed_htn
+
+		annotation SummarizationSetBy = Automatic
+
+	column under_treatment_htn
+		dataType: int64
+		formatString: #,0
+		lineageTag: c35c930a-9494-5ad9-88e7-48b88dbce86c
+		summarizeBy: sum
+		sourceColumn: under_treatment_htn
+
+		annotation SummarizationSetBy = Automatic
+
+	column followup_htn
+		dataType: int64
+		formatString: #,0
+		lineageTag: 79ac8b93-c1d0-51d3-b5e6-03dc4865b110
+		summarizeBy: sum
+		sourceColumn: followup_htn
+
+		annotation SummarizationSetBy = Automatic
+
+	column control_htn
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0df4b8c6-716b-5ba7-9ba8-e6e640102c69
+		summarizeBy: sum
+		sourceColumn: control_htn
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnosed_dm
+		dataType: int64
+		formatString: #,0
+		lineageTag: 528be218-de80-5fd6-8321-25a8c15ece6c
+		summarizeBy: sum
+		sourceColumn: diagnosed_dm
+
+		annotation SummarizationSetBy = Automatic
+
+	column under_treatment_dm
+		dataType: int64
+		formatString: #,0
+		lineageTag: 713c67e9-3e8a-54f9-8e57-2a94e9a115ff
+		summarizeBy: sum
+		sourceColumn: under_treatment_dm
+
+		annotation SummarizationSetBy = Automatic
+
+	column followup_dm
+		dataType: int64
+		formatString: #,0
+		lineageTag: aa1da3dc-1ddc-52d2-aa91-16066e7f40b2
+		summarizeBy: sum
+		sourceColumn: followup_dm
+
+		annotation SummarizationSetBy = Automatic
+
+	column control_dm
+		dataType: int64
+		formatString: #,0
+		lineageTag: f087ae6f-be7b-5a84-a953-66e424a97708
+		summarizeBy: sum
+		sourceColumn: control_dm
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPI_Trend = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(FilesIndex, each [Report] = "KPI extract"),
+				    WithMonth = Table.AddColumn(Files, "Month", each Date.StartOfMonth([AsOf]), type date),
+				    // One extract per month: the latest in that month
+				    PerMonth = Table.Group(WithMonth, {"Month"},
+				        {{"Pick", each Table.Last(Table.Sort(_, {{"AsOf", Order.Ascending}})), type record}}),
+				    WithData = Table.AddColumn(PerMonth, "Data", each
+				        Table.Group(fnReadKPI([Pick][Content]), {"DistrictKey"},
+				            {{"District", each List.Min([District]), type text}, {"diagnosed_htn", each List.Sum([diagnosed_htn]), Int64.Type}, {"under_treatment_htn", each List.Sum([under_treatment_htn]), Int64.Type}, {"followup_htn", each List.Sum([followup_htn]), Int64.Type}, {"control_htn", each List.Sum([control_htn]), Int64.Type}, {"diagnosed_dm", each List.Sum([diagnosed_dm]), Int64.Type}, {"under_treatment_dm", each List.Sum([under_treatment_dm]), Int64.Type}, {"followup_dm", each List.Sum([followup_dm]), Int64.Type}, {"control_dm", each List.Sum([control_dm]), Int64.Type}})),
+				    Expanded = Table.ExpandTableColumn(Table.SelectColumns(WithData, {"Month", "Data"}), "Data",
+				        {"DistrictKey", "District", "diagnosed_htn", "under_treatment_htn", "followup_htn", "control_htn", "diagnosed_dm", "under_treatment_dm", "followup_dm", "control_dm"}),
+				    Typed = Table.TransformColumnTypes(Expanded, {{"Month", type date}, {"DistrictKey", type text}, {"District", type text},
+				        {"diagnosed_htn", Int64.Type}, {"under_treatment_htn", Int64.Type}, {"followup_htn", Int64.Type}, {"control_htn", Int64.Type}, {"diagnosed_dm", Int64.Type}, {"under_treatment_dm", Int64.Type}, {"followup_dm", Int64.Type}, {"control_dm", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

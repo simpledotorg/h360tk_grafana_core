@@ -1,0 +1,91 @@
+table Files
+	lineageTag: 5a0e88f8-2f45-59cc-b316-065fce0d95a3
+
+	column Report
+		dataType: string
+		lineageTag: 55c17b17-8d15-5e31-884d-b5de3d83bfbc
+		summarizeBy: none
+		sourceColumn: Report
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 6e3ce4ec-f443-562e-b1e9-f0921b8ef44c
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column AsOf
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d3e5feb5-bec5-5994-aece-7fccc2f303e8
+		summarizeBy: none
+		sourceColumn: AsOf
+
+		annotation SummarizationSetBy = Automatic
+
+	column AsOfSource
+		dataType: string
+		lineageTag: e302c697-9f47-5e14-a1d5-5c55b388ce9d
+		summarizeBy: none
+		sourceColumn: AsOfSource
+
+		annotation SummarizationSetBy = Automatic
+
+	column Used
+		dataType: string
+		lineageTag: b6941017-b96a-5156-99a0-c57273a83b54
+		summarizeBy: none
+		sourceColumn: Used
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 686ad088-656e-5432-bb1e-7c4484faca13
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date modified'
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 60ae72c7-72bd-5547-93eb-56be0f2011c5
+		summarizeBy: none
+		sourceColumn: Date modified
+
+		annotation SummarizationSetBy = Automatic
+
+	column Folder
+		dataType: string
+		lineageTag: 3c3bfb59-85e5-5857-b607-7ed102badf4f
+		summarizeBy: none
+		sourceColumn: Folder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Files = m
+		mode: import
+		source =
+				let
+				    Source = FilesIndex,
+				    KPILatest = List.Max(Table.SelectRows(Source, each [Report] = "KPI extract")[AsOf]),
+				    FYFiles = Table.SelectRows(Source, each [Report] = "HTN FY report" or [Report] = "DM FY report"),
+				    FYLatest = if Table.IsEmpty(FYFiles) then null else List.Max(FYFiles[AsOf]),
+				    Due = Date.AddDays(Date.StartOfMonth(DateTime.Date(DateTime.LocalNow())), -1),
+				    Used = Table.AddColumn(Source, "Used", each
+				        if [Report] = "KPI extract" then (if [AsOf] = KPILatest then "Yes (latest)" else "Trend only")
+				        else if [Report] = "Targets" then "Yes"
+				        else if [AsOf] = FYLatest then "Yes (latest)" else "No (older)", type text),
+				    Status = Table.AddColumn(Used, "Status", each if [AsOf] >= Due then "Up to date" else "Older than " & Date.ToText(Due, "dd MMM yyyy"), type text),
+				    Folder = Table.AddColumn(Status, "Folder", each [Folder Path], type text),
+				    Result = Table.SelectColumns(Folder, {"Report", "Name", "AsOf", "AsOfSource", "Used", "Status", "Date modified", "Folder"}),
+				    Typed = Table.TransformColumnTypes(Result, {{"Date modified", type datetime}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

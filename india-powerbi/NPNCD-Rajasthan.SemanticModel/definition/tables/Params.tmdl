@@ -1,0 +1,46 @@
+table Params
+	lineageTag: 089afd06-d932-5f27-997a-08284be5939b
+
+	column HtnCaseRate
+		dataType: double
+		lineageTag: e0f25c92-b118-5e83-8489-3a5c9638f4b7
+		summarizeBy: none
+		sourceColumn: HtnCaseRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column DmCaseRate
+		dataType: double
+		lineageTag: 4f79aed2-eadf-5672-b092-3d260e615621
+		summarizeBy: none
+		sourceColumn: DmCaseRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column TreatmentShare
+		dataType: double
+		lineageTag: c89774c4-77d5-56c8-b4e5-07b1dd0d8b7f
+		summarizeBy: none
+		sourceColumn: TreatmentShare
+
+		annotation SummarizationSetBy = Automatic
+
+	column CervicalShare
+		dataType: double
+		lineageTag: 2340865b-6ac5-5436-8fdc-b699eebbf7a9
+		summarizeBy: none
+		sourceColumn: CervicalShare
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Params = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [HtnCaseRate = number, DmCaseRate = number, TreatmentShare = number, CervicalShare = number],
+				        {{0.18, 0.08, 0.20, 0.49}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

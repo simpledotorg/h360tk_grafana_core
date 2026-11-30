@@ -1,0 +1,48 @@
+table Targets
+	lineageTag: 8213ba80-c635-5f37-803a-935d71b1e0b8
+
+	column BlockID
+		dataType: string
+		lineageTag: 057b05ca-267d-5723-a431-180a10859536
+		summarizeBy: none
+		sourceColumn: BlockID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pop30
+		dataType: double
+		formatString: #,0
+		lineageTag: b7fefd63-cb19-55eb-bec1-918c8c30bce7
+		summarizeBy: sum
+		sourceColumn: Pop30
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Targets = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(FilesIndex, each [Report] = "Targets"),
+				    WithData = Table.AddColumn(Files, "Data", each
+				        let
+				            Raw = if Text.Lower([Extension]) = ".csv"
+				                  then Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001]), [PromoteAllScalars = true])
+				                  else Table.SelectRows(Excel.Workbook([Content], true, true), each [Kind] = "Sheet"){0}[Data],
+				            Cols = Table.TransformColumnNames(Raw, each Text.Lower(Text.Trim(_))),
+				            D = if Table.HasColumns(Cols, "district name") then "district name" else "district",
+				            B = if Table.HasColumns(Cols, "block name") then "block name" else "block",
+				            P = if Table.HasColumns(Cols, "screening target annual") then "screening target annual" else "population_30plus",
+				            Out = Table.FromColumns({Table.Column(Cols, D), Table.Column(Cols, B), Table.Column(Cols, P)},
+				                                    type table [District = any, Block = any, Pop30 = any])
+				        in
+				            Out),
+				    Combined = if Table.IsEmpty(WithData) then #table(type table [District = text, Block = text, Pop30 = number], {})
+				               else Table.Combine(WithData[Data]),
+				    Keys = Table.AddColumn(Combined, "BlockID", each Text.Upper(fnClean([District])) & "|" & Text.Upper(fnClean([Block])), type text),
+				    Numbers = Table.TransformColumns(Keys, {{"Pop30", each try Number.From(_) otherwise null, type number}}),
+				    Grouped = Table.Group(Numbers, {"BlockID"}, {{"Pop30", each List.Sum([Pop30]), type number}})
+				in
+				    Grouped
+
+	annotation PBI_ResultType = Table
+

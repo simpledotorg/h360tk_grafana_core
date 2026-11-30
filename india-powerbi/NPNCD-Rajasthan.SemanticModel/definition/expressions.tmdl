@@ -1,0 +1,137 @@
+/// Folder that holds the portal reports (local, or a OneDrive folder synced to this PC).
+expression DataFolder = "C:\NPNCD\data" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: b089d260-feaa-536f-9eed-7127a787e1ff
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Optional. SharePoint site URL (https://<tenant>.sharepoint.com/sites/<site>). When set, files are read from SharePoint instead of DataFolder.
+expression SharePointSite = "" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
+	lineageTag: e769cbec-9ef9-5f97-8b67-d83b33bbf13b
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Optional. Text that the SharePoint folder path contains, e.g. the library folder name.
+expression SharePointFolder = "NPNCD" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
+	lineageTag: 29b98d99-fcc0-5d22-8e1d-c64769e5ff88
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+expression fnClean =
+		(t as nullable text) as text =>
+		    let
+		        s = if t = null then "" else Text.From(t),
+		        parts = List.Select(Text.SplitAny(s, " #(tab)#(cr)#(lf)#(00A0)"), each _ <> ""),
+		        joined = Text.Combine(parts, " ")
+		    in
+		        joined
+	lineageTag: 0632f397-7947-5c87-a23a-230fa7da5e66
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+expression fnAsOf =
+		(name as text, modified as nullable datetime) as nullable date =>
+		    let
+		        n = name,
+		        L = Text.Length(n),
+		        isDigit = (c as text) => c >= "0" and c <= "9",
+		        allDigits = (s as text) => Text.Length(s) > 0 and List.AllTrue(List.Transform(Text.ToList(s), isDigit)),
+		        // 2026-11-01T23-40-29 or 2026-10-31
+		        isoHits = List.Select(List.Numbers(0, List.Max({L - 9, 0})), (i) =>
+		            let s = Text.Middle(n, i, 10) in
+		                Text.Length(s) = 10 and allDigits(Text.Start(s, 4)) and Text.Middle(s, 4, 1) = "-"
+		                and allDigits(Text.Middle(s, 5, 2)) and Text.Middle(s, 7, 1) = "-" and allDigits(Text.Middle(s, 8, 2))),
+		        iso = if List.IsEmpty(isoHits) then null else
+		            let s = Text.Middle(n, isoHits{0}, 10) in
+		                #date(Number.From(Text.Start(s, 4)), Number.From(Text.Middle(s, 5, 2)), Number.From(Text.Middle(s, 8, 2))),
+		        // 31_OCT_2026, 31 Oct 2026, till 31 October 2026
+		        months = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"},
+		        tok = List.Select(Text.SplitAny(n, "_- ."), each _ <> ""),
+		        dmyHits = List.Select(List.Numbers(0, List.Max({List.Count(tok) - 2, 0})), (i) =>
+		            Text.Length(tok{i}) <= 2 and allDigits(tok{i})
+		            and List.Contains(months, Text.Lower(Text.Start(tok{i + 1}, 3)))
+		            and Text.Length(tok{i + 2}) = 4 and allDigits(tok{i + 2})),
+		        dmy = if List.IsEmpty(dmyHits) then null else
+		            let i = dmyHits{0} in
+		                #date(Number.From(tok{i + 2}), List.PositionOf(months, Text.Lower(Text.Start(tok{i + 1}, 3))) + 1,
+		                      Number.From(tok{i})),
+		        // No date in the name: last day of the month before the file was saved
+		        fallback = if modified = null then null else Date.AddDays(Date.StartOfMonth(DateTime.Date(modified)), -1)
+		    in
+		        if iso <> null then iso else if dmy <> null then dmy else fallback
+	lineageTag: 5a0485ef-f8c9-51e0-a5f5-f3e43e2d2ab2
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+expression fnReadKPI =
+		(content as binary) as table =>
+		    let
+		        Csv = Csv.Document(content, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		        Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+		        Trimmed = Table.TransformColumnNames(Promoted, Text.Trim),
+		        Geo = Table.RenameColumns(Trimmed, {{"Taluka", "Block"}}, MissingField.Ignore),
+		        Selected = Table.SelectColumns(Geo, List.Combine({{"District", "Block", "PHC", "Subcenter", "Village"}, {"Enrolled", "Enrolled Over 30", "CBAC", "Screened HTN", "Rescreened HTN", "Referred By Screening HTN", "Examined HTN", "Diagnosed HTN", "Under Treatment HTN", "Followup Adherence HTN", "Control HTN", "Screened DM", "Rescreened DM", "Referred By Screening DM", "Examined DM", "Diagnosed DM", "Under Treatment DM", "Followup Adherence DM", "Control DM", "Comorbidity HTN n DM", "Screened Oral", "Rescreened Oral", "Referred By Screening Oral", "Examined Oral", "Diagnosed Oral", "Under Treatment Oral", "Screened Breast", "Rescreened Breast", "Referred By Screening Breast", "Examined Breast", "Diagnosed Breast", "Under Treatment Breast", "Screened Cervical", "Rescreened Cervical", "Referred By Screening Cervical", "Referred for Cervical Screening", "Examined Cervical", "VIA Examination", "Diagnosed Cervical", "Under Treatment Cervical"}}),
+		                                       MissingField.UseNull),
+		        Renamed = Table.RenameColumns(Selected, {{"Enrolled", "enrolled"}, {"Enrolled Over 30", "enrolled_over_30"}, {"CBAC", "cbac"}, {"Screened HTN", "screened_htn"}, {"Rescreened HTN", "rescreened_htn"}, {"Referred By Screening HTN", "referred_htn"}, {"Examined HTN", "examined_htn"}, {"Diagnosed HTN", "diagnosed_htn"}, {"Under Treatment HTN", "under_treatment_htn"}, {"Followup Adherence HTN", "followup_htn"}, {"Control HTN", "control_htn"}, {"Screened DM", "screened_dm"}, {"Rescreened DM", "rescreened_dm"}, {"Referred By Screening DM", "referred_dm"}, {"Examined DM", "examined_dm"}, {"Diagnosed DM", "diagnosed_dm"}, {"Under Treatment DM", "under_treatment_dm"}, {"Followup Adherence DM", "followup_dm"}, {"Control DM", "control_dm"}, {"Comorbidity HTN n DM", "comorbidity_htn_dm"}, {"Screened Oral", "screened_oral"}, {"Rescreened Oral", "rescreened_oral"}, {"Referred By Screening Oral", "referred_oral"}, {"Examined Oral", "examined_oral"}, {"Diagnosed Oral", "diagnosed_oral"}, {"Under Treatment Oral", "under_treatment_oral"}, {"Screened Breast", "screened_breast"}, {"Rescreened Breast", "rescreened_breast"}, {"Referred By Screening Breast", "referred_breast"}, {"Examined Breast", "examined_breast"}, {"Diagnosed Breast", "diagnosed_breast"}, {"Under Treatment Breast", "under_treatment_breast"}, {"Screened Cervical", "screened_cervical"}, {"Rescreened Cervical", "rescreened_cervical"}, {"Referred By Screening Cervical", "referred_cervical"}, {"Referred for Cervical Screening", "referred_for_cervical_screening"}, {"Examined Cervical", "examined_cervical"}, {"VIA Examination", "via_examination"}, {"Diagnosed Cervical", "diagnosed_cervical"}, {"Under Treatment Cervical", "under_treatment_cervical"}}),
+		        CleanText = Table.TransformColumns(Renamed,
+		            List.Transform({"District", "Block", "PHC", "Subcenter", "Village"},
+		                (c) => {c, each let t = fnClean(_) in if t = "" then "(blank)" else t, type text})),
+		        Numbers = Table.TransformColumns(CleanText,
+		            List.Transform({"enrolled", "enrolled_over_30", "cbac", "screened_htn", "rescreened_htn", "referred_htn", "examined_htn", "diagnosed_htn", "under_treatment_htn", "followup_htn", "control_htn", "screened_dm", "rescreened_dm", "referred_dm", "examined_dm", "diagnosed_dm", "under_treatment_dm", "followup_dm", "control_dm", "comorbidity_htn_dm", "screened_oral", "rescreened_oral", "referred_oral", "examined_oral", "diagnosed_oral", "under_treatment_oral", "screened_breast", "rescreened_breast", "referred_breast", "examined_breast", "diagnosed_breast", "under_treatment_breast", "screened_cervical", "rescreened_cervical", "referred_cervical", "referred_for_cervical_screening", "examined_cervical", "via_examination", "diagnosed_cervical", "under_treatment_cervical"},
+		                (c) => {c, each try Int64.From(_) otherwise 0, Int64.Type})),
+		        NoNulls = Table.ReplaceValue(Numbers, null, 0, Replacer.ReplaceValue, {"enrolled", "enrolled_over_30", "cbac", "screened_htn", "rescreened_htn", "referred_htn", "examined_htn", "diagnosed_htn", "under_treatment_htn", "followup_htn", "control_htn", "screened_dm", "rescreened_dm", "referred_dm", "examined_dm", "diagnosed_dm", "under_treatment_dm", "followup_dm", "control_dm", "comorbidity_htn_dm", "screened_oral", "rescreened_oral", "referred_oral", "examined_oral", "diagnosed_oral", "under_treatment_oral", "screened_breast", "rescreened_breast", "referred_breast", "examined_breast", "diagnosed_breast", "under_treatment_breast", "screened_cervical", "rescreened_cervical", "referred_cervical", "referred_for_cervical_screening", "examined_cervical", "via_examination", "diagnosed_cervical", "under_treatment_cervical"}),
+		        Keys = Table.AddColumn(Table.AddColumn(NoNulls, "DistrictKey", each Text.Upper([District]), type text),
+		                               "BlockKey", each Text.Upper([Block]), type text),
+		        WithId = Table.AddColumn(Keys, "BlockID", each [DistrictKey] & "|" & [BlockKey], type text)
+		    in
+		        WithId
+	lineageTag: d3ba8bc2-75ae-54ad-9493-9aac8014cac8
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+expression FilesIndex =
+		let
+		    Source = if SharePointSite = "" then Folder.Files(DataFolder)
+		             else Table.SelectRows(SharePoint.Files(SharePointSite, [ApiVersion = 15]),
+		                                   each Text.Contains([Folder Path], SharePointFolder, Comparer.OrdinalIgnoreCase)),
+		    Keep = Table.SelectColumns(Source, {"Content", "Name", "Extension", "Date modified", "Folder Path"}),
+		    NoTemp = Table.SelectRows(Keep, each not Text.StartsWith([Name], "~$") and not Text.StartsWith([Name], ".")),
+		    WithPath = Table.AddColumn(NoTemp, "p", each Text.Lower(Text.Replace([Folder Path], "\", "/") & [Name]), type text),
+		    WithReport = Table.AddColumn(WithPath, "Report", each
+		        let p = [p], n = Text.Lower([Name]), e = Text.Lower([Extension]),
+		            xl = List.Contains({".xlsx", ".xls"}, e) in
+		        if (Text.Contains(p, "/1 kpi extract/") or Text.StartsWith(n, "all_disease_kpi")) and e = ".csv" then "KPI extract"
+		        else if (Text.Contains(p, "/2 htn fy report/") or Text.StartsWith(n, "htn_fy")) and xl then "HTN FY report"
+		        else if (Text.Contains(p, "/3 dm fy report/") or Text.StartsWith(n, "dm_fy")) and xl then "DM FY report"
+		        else if (Text.Contains(p, "/targets/") or Text.Contains(n, "target")) and (xl or e = ".csv") then "Targets"
+		        else null, type text),
+		    Known = Table.SelectRows(WithReport, each [Report] <> null),
+		    WithAsOf = Table.AddColumn(Known, "AsOf", each fnAsOf([Name], [Date modified]), type date),
+		    WithSource = Table.AddColumn(WithAsOf, "AsOfSource", each
+		        if fnAsOf([Name], null) <> null then "file name" else "file saved date (add the date to the file name)", type text)
+		in
+		    WithSource
+	lineageTag: 6f097f59-ac3d-5512-8e84-033e9aee3c17
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+expression KPI_Latest =
+		let
+		    Files = Table.SelectRows(FilesIndex, each [Report] = "KPI extract"),
+		    Latest = Table.Last(Table.Sort(Files, {{"AsOf", Order.Ascending}, {"Date modified", Order.Ascending}})),
+		    Data = fnReadKPI(Latest[Content]),
+		    WithDate = Table.AddColumn(Data, "AsOf", each Latest[AsOf], type date),
+		    WithFile = Table.AddColumn(WithDate, "SourceFile", each Latest[Name], type text)
+		in
+		    WithFile
+	lineageTag: 29a918f7-37ad-5b33-8459-23e884c11524
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+

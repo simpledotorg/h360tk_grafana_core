@@ -1,0 +1,31 @@
+table Pillar
+	lineageTag: 8fe50190-627e-58e8-befa-827081fe9fb9
+
+	column Order
+		dataType: int64
+		lineageTag: dfc5ee4e-787d-58e6-b0cb-d66435a3546d
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pillar
+		dataType: string
+		lineageTag: 372939af-8205-5d32-bf77-3f4b97f2d685
+		summarizeBy: none
+		sourceColumn: Pillar
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Pillar = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Order = Int64.Type, Pillar = text],
+				        {{1, "Treatment status"}, {2, "Screening target"}, {3, "Screening performance"}, {4, "Screening outcomes"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
