@@ -12,6 +12,10 @@ District-1, wherever the District-1 rule puts it" — see _complete_hierarchies.
 
 If the file is missing or empty there is nothing to map and the importer keeps
 its existing behaviour.
+
+Top-level keys in RESERVED_KEYS are settings, not source keys.
+``restricted_indicator_groups`` (import version 3) names groups of indicators
+that only the listed sources may send — see load_indicator_restrictions.
 """
 
 import logging
@@ -33,6 +37,12 @@ NAME_SELECTOR = 'sourceOrgUnitName'
 TARGET_ID = 'targetOrgUnitId'
 TARGET_NAME = 'targetOrgUnitName'
 TARGET_HIERARCHY = 'targetOrgUnitHierarchy'
+
+RESTRICTED_GROUPS = 'restricted_indicator_groups'
+GROUP_INDICATORS = 'indicators'
+GROUP_ALLOWED_SOURCES = 'allowed_sources'
+# Top-level keys that are settings, not leaf node source keys.
+RESERVED_KEYS = frozenset({RESTRICTED_GROUPS})
 
 
 class OrgUnitMappingError(ValueError):
@@ -119,6 +129,7 @@ def load_mapping_config(path: str | None = None) -> dict[str, list[MappingRule]]
     config = {
         str(source_key): _parse_rules(path, str(source_key), block)
         for source_key, block in raw.items()
+        if str(source_key) not in RESERVED_KEYS
     }
 
     log.info(
@@ -127,6 +138,126 @@ def load_mapping_config(path: str | None = None) -> dict[str, list[MappingRule]]
         ', '.join(f'{key}: {len(rules)} rule(s)' for key, rules in config.items()),
     )
     return config
+
+
+@dataclass(frozen=True)
+class IndicatorGroup:
+    """Indicators that only allowed_sources may send.
+
+    Indicator keys are lower-cased, as version 3 reads them case-insensitively;
+    source keys are kept as written, like the source key blocks.
+    """
+
+    name: str
+    indicators: frozenset[str]
+    allowed_sources: frozenset[str]
+
+
+@dataclass(frozen=True)
+class IndicatorRestrictions:
+    """Every restricted_indicator_groups entry; no groups restricts nothing."""
+
+    groups: tuple[IndicatorGroup, ...] = ()
+
+    def forbidden_for(self, source_key: str) -> dict[str, IndicatorGroup]:
+        """Indicator -> group, for each indicator source_key may not send."""
+        return {
+            indicator: group
+            for group in self.groups
+            if source_key not in group.allowed_sources
+            for indicator in group.indicators
+        }
+
+
+def load_indicator_restrictions(path: str | None = None) -> IndicatorRestrictions:
+    """Read restricted_indicator_groups from mapping.yaml.
+
+    Each group is ``<name>: {indicators: [...], allowed_sources: [...]}``; any
+    number of groups may be listed.  A missing file or section restricts nothing.
+    Raises OrgUnitMappingError when the section is present but unusable,
+    including an indicator listed in more than one group.
+    """
+    path = path or MAPPING_PATH
+    if not os.path.isfile(path):
+        return IndicatorRestrictions()
+    with open(path, 'r', encoding='utf-8') as mapping_file:
+        try:
+            raw = yaml.safe_load(mapping_file)
+        except yaml.YAMLError as e:
+            raise OrgUnitMappingError(f'{path} is not valid YAML: {e}') from e
+
+    raw_groups = raw.get(RESTRICTED_GROUPS) if isinstance(raw, dict) else None
+    if raw_groups is None:
+        return IndicatorRestrictions()
+    if not isinstance(raw_groups, dict):
+        raise OrgUnitMappingError(
+            f'{path}: {RESTRICTED_GROUPS} must be a mapping of group name -> '
+            f'{{{GROUP_INDICATORS}, {GROUP_ALLOWED_SOURCES}}}'
+        )
+
+    groups = []
+    owner: dict[str, str] = {}
+    for name, block in raw_groups.items():
+        where = f'{path}: {RESTRICTED_GROUPS}.{name}'
+        group = _parse_group(str(name), block, where)
+        for indicator in sorted(group.indicators):
+            if indicator in owner:
+                raise OrgUnitMappingError(
+                    f'{where}: indicator {indicator!r} is already in group '
+                    f'{owner[indicator]!r} — list each indicator in one group only'
+                )
+            owner[indicator] = group.name
+        groups.append(group)
+
+    if groups:
+        log.info(
+            'Loaded restricted indicator groups from %s — %s',
+            path,
+            '; '.join(
+                f'{g.name}: {len(g.indicators)} indicator(s) for '
+                f'{", ".join(sorted(g.allowed_sources)) or "no source"}'
+                for g in groups
+            ),
+        )
+    return IndicatorRestrictions(tuple(groups))
+
+
+def _parse_group(name: str, block, where: str) -> IndicatorGroup:
+    if not isinstance(block, dict):
+        raise OrgUnitMappingError(
+            f'{where} must be a mapping with {GROUP_INDICATORS} and {GROUP_ALLOWED_SOURCES}'
+        )
+    unknown = sorted(map(str, set(block) - {GROUP_INDICATORS, GROUP_ALLOWED_SOURCES}))
+    if unknown:
+        # A misspelt key would otherwise leave the group open to every source.
+        raise OrgUnitMappingError(
+            f'{where} has unknown key(s) {", ".join(unknown)} — only '
+            f'{GROUP_INDICATORS} and {GROUP_ALLOWED_SOURCES} are allowed'
+        )
+
+    indicators = _text_list(block, GROUP_INDICATORS, where)
+    if not indicators:
+        raise OrgUnitMappingError(f'{where}.{GROUP_INDICATORS} must list at least one indicator')
+    return IndicatorGroup(
+        name=name,
+        indicators=frozenset(indicator.lower() for indicator in indicators),
+        allowed_sources=frozenset(_text_list(block, GROUP_ALLOWED_SOURCES, where)),
+    )
+
+
+def _text_list(block: dict, key: str, where: str) -> list[str]:
+    """A required list of non-blank names; an empty list is allowed."""
+    if key not in block:
+        raise OrgUnitMappingError(f'{where} is missing {key}')
+    raw = block[key]
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise OrgUnitMappingError(f'{where}.{key} must be a list')
+    values = [_text(value) for value in raw]
+    if None in values:
+        raise OrgUnitMappingError(f'{where}.{key} has a blank entry')
+    return values
 
 
 def find_matching_rule(

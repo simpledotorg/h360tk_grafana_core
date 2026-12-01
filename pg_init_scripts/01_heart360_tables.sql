@@ -191,7 +191,7 @@ END;
 $$;
 
 -- Upsert an entire hierarchy chain and return the leaf org_unit ID
--- p_names: array of org_unit names from top to bottom
+-- p_names:  array of org_unit names from top to bottom
 -- p_levels: array of corresponding levels
 CREATE OR REPLACE FUNCTION upsert_org_unit_chain(p_names VARCHAR[], p_levels INTEGER[])
 RETURNS INTEGER
@@ -209,7 +209,6 @@ BEGIN
     RETURN v_id;
 END;
 $$;
-
 
 -- Returns the breadcrumb path for a given org_unit as a string like "Region > District > Facility"
 CREATE OR REPLACE FUNCTION get_breadcrumb_path(p_org_unit_id INTEGER)
@@ -1600,6 +1599,7 @@ CREATE TABLE IF NOT EXISTS heart360tk_reporting.import_source_control (
     paused_changed_at TIMESTAMPTZ,
     last_purged_at    TIMESTAMPTZ,
     review_note       TEXT,
+    loaded_signature  TEXT,
 
     CONSTRAINT uq_import_source_control_source_key UNIQUE (source_key)
 );
@@ -1620,6 +1620,16 @@ CREATE TABLE heart360tk_reporting.import_schedule_status (
     force_import_requested BOOLEAN     DEFAULT false,
     CONSTRAINT import_schedule_status_singleton CHECK (id = 1)
 );
+
+CREATE TABLE IF NOT EXISTS heart360tk_reporting.indicator_metrics (
+    org_unit_id INTEGER NOT NULL,
+    indicator_key TEXT NOT NULL,
+    ref_month DATE NOT NULL,
+    value NUMERIC
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_indicator_metrics_key_month_org
+    ON heart360tk_reporting.indicator_metrics (indicator_key, ref_month, org_unit_id);
 
 GRANT INSERT, UPDATE, SELECT ON heart360tk_reporting.import_schedule_status TO heart360tk;
 

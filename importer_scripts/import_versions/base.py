@@ -1,6 +1,9 @@
 import csv
+import hashlib
+import json
 import logging
 import os
+import zipfile
 from datetime import datetime, timezone
 from typing import NamedTuple
 
@@ -32,6 +35,13 @@ class ResolvedOrgUnit(NamedTuple):
 class BaseImportVersion:
     REPORTING_TABLES: list[str] = []
     SKIP_FILES = frozenset({'metadata.json', 'orgunit.csv'})
+    # True lets a zip that has not changed skip the truncate and reimport.
+    SKIP_REIMPORT_IF_UNCHANGED = False
+    # Files the importer reads, which go into the hash; other files in the zip are ignored.
+    HASHED_FILES: tuple[str, ...] = ()
+    # metadata.json keys that change what gets imported, so they go into the hash.
+    # The rest of metadata.json (export time, counts) changes on every export.
+    HASHED_METADATA_KEYS: tuple[str, ...] = ()
 
     def __init__(self) -> None:
         # Problems that do not stop the import, noted on its import_run_log row.
@@ -44,6 +54,61 @@ class BaseImportVersion:
         Runs during validation, before any data is touched.
         """
         return None
+
+    @classmethod
+    def content_hash(cls, zip_path: str) -> str | None:
+        """SHA-256 of what the zip would import, or None when this version must
+        always reimport: the HASHED_FILES plus the HASHED_METADATA_KEYS."""
+        if not cls.SKIP_REIMPORT_IF_UNCHANGED:
+            return None
+        with zipfile.ZipFile(zip_path) as zf:
+            metadata = json.loads(zf.read('metadata.json'))
+            digest = hashlib.sha256(
+                json.dumps({key: metadata.get(key) for key in cls.HASHED_METADATA_KEYS}).encode()
+            )
+            names = {name.lower(): name for name in zf.namelist()}
+            for wanted in cls.HASHED_FILES:
+                # A fixed-length digest per file keeps file names and contents from blurring together.
+                file_digest = hashlib.sha256()
+                if wanted in names:
+                    with zf.open(names[wanted]) as f:
+                        while chunk := f.read(1024 * 1024):
+                            file_digest.update(chunk)
+                digest.update(f'{len(wanted)}:{wanted}:'.encode() + file_digest.digest())
+        return digest.hexdigest()
+
+    @classmethod
+    def delete_source_data(cls, conn, source_key: str) -> None:
+        """Delete the reporting rows an earlier import of ``source_key`` loaded.
+
+        They are found through the source's org unit mapping. Central org units
+        that carry numbers are never shared between sources, so no other source's
+        rows are touched. The mapping itself is replaced by import_org_units.
+        """
+        from import_versions import all_reporting_tables
+
+        with conn.cursor() as cur:
+            cur.execute(
+                'SELECT DISTINCT central_org_unit_id '
+                'FROM heart360tk_reporting.import_facility_mapping WHERE leaf_node_key = %s',
+                (source_key,),
+            )
+            org_unit_ids = [row[0] for row in cur.fetchall()]
+            if not org_unit_ids:
+                return
+            cur.execute(
+                "SELECT table_name FROM information_schema.columns "
+                "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
+                "AND table_name = ANY(%s)",
+                (all_reporting_tables(),),
+            )
+            for (table_name,) in cur.fetchall():
+                cur.execute(
+                    sql.SQL(
+                        'DELETE FROM heart360tk_reporting.{} WHERE org_unit_id = ANY(%s)'
+                    ).format(sql.Identifier(table_name)),
+                    (org_unit_ids,),
+                )
 
     @classmethod
     def truncate_reporting_tables(cls, conn) -> None:
