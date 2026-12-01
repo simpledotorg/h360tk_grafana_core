@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import io
 import json
 import logging
@@ -19,7 +20,12 @@ from apscheduler.triggers.cron import CronTrigger
 
 from import_versions import check_zip_files, get_importer, zip_content_hash
 from import_versions.base import BaseImportVersion
-from orgunit_mapping import MappingRule, load_mapping_config
+from orgunit_mapping import (
+    IndicatorRestrictions,
+    MappingRule,
+    load_indicator_restrictions,
+    load_mapping_config,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -535,8 +541,12 @@ def import_zip_file(
     zip_path: str,
     source_key: str,
     mapping_config: dict[str, list[MappingRule]] | None = None,
+    indicator_restrictions: IndicatorRestrictions | None = None,
 ) -> list[str]:
-    """Import one zip; return warnings that did not stop it."""
+    """Import one zip; return warnings that did not stop it.
+
+    indicator_restrictions (restricted_indicator_groups) apply to version 3 only.
+    """
     extract_dir = tempfile.mkdtemp(prefix='h360tk_import_')
     try:
         with zipfile.ZipFile(zip_path, 'r') as zf:
@@ -556,6 +566,8 @@ def import_zip_file(
             )
 
         importer = get_importer(version)
+        if hasattr(importer, 'use_indicator_rules'):  # v3
+            importer.use_indicator_rules(indicator_restrictions or IndicatorRestrictions())
         if hasattr(importer, 'delete_previous_data'):  # v3 clears only the indicators it carries
             importer.delete_previous_data(conn, source_key, extract_dir, metadata)
         else:
@@ -567,9 +579,34 @@ def import_zip_file(
         shutil.rmtree(extract_dir, ignore_errors=True)
 
 
+def import_signature(
+    content_hash: str | None,
+    mapping_config: dict[str, list[MappingRule]],
+    indicator_restrictions: IndicatorRestrictions,
+    source_key: str,
+) -> str | None:
+    """SHA-256 of everything that decides what a zip imports, or None when the
+    zip has no content hash (its version always reimports).
+
+    Covers the zip content, whether mapping.yaml has any rules (it sets the
+    review note), this source's own rules, and the restricted indicators this
+    source may not send.  Hashed, so the stored value stays 64 characters however
+    many rules or restricted indicators there are.
+    """
+    if content_hash is None:
+        return None
+    parts = [
+        content_hash,
+        bool(mapping_config),
+        [rule.describe() for rule in mapping_config.get(source_key, [])],
+        sorted(indicator_restrictions.forbidden_for(source_key)),
+    ]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
 def get_saved_signatures() -> dict[str, str]:
-    """source_key -> signature saved by the last import of each source that still has data
-    (import_source_control.loaded_signature: "<zip content hash>|<mapping flag>|<mapping rules>")."""
+    """source_key -> signature (see import_signature) saved by the last import of
+    each source that still has data, from import_source_control.loaded_signature."""
     try:
         with psycopg2.connect(**DB_CONNECTION_PARAMS) as conn:
             with conn.cursor() as cur:
@@ -614,10 +651,12 @@ def run_import():
         # is downloaded or truncated.
         mapping_config = {}
         mapping_is_empty = True
+        indicator_restrictions = IndicatorRestrictions()
         try:
             with infrastructure_layer(SOURCE_MAPPING_FILE):
                 mapping_config = load_mapping_config()
                 mapping_is_empty = len(mapping_config) == 0
+                indicator_restrictions = load_indicator_restrictions()
         except Exception as e:
             from orgunit_mapping import OrgUnitMappingError
             if isinstance(e, OrgUnitMappingError) or (hasattr(e, 'layer') and isinstance(e.__cause__, OrgUnitMappingError)):
@@ -714,9 +753,9 @@ def run_import():
                 # e.g. a damaged data file: the import below reports it for this zip only.
                 log.warning('  Could not hash %s (it will be imported): %s', zip_name, e)
                 content_hash = None
-            rules = '; '.join(rule.describe() for rule in mapping_config.get(source_key, []))
-            # bool(mapping_config) keeps the 'Unmapped by design' / 'Missing central mapping' note in step.
-            signatures[source_key] = content_hash and f'{content_hash}|{bool(mapping_config)}|{rules}'
+            signatures[source_key] = import_signature(
+                content_hash, mapping_config, indicator_restrictions, source_key
+            )
         saved_signatures = get_saved_signatures()
         changed_keys = {
             key for key, signature in signatures.items()
@@ -764,7 +803,13 @@ def run_import():
 
                 # The old data is cleared inside the import's own transaction (by the
                 # version importer), so a failed import keeps it.
-                warnings = import_zip_file(conn, local_zip_path, source_key, mapping_config)
+                warnings = import_zip_file(
+                    conn,
+                    local_zip_path,
+                    source_key,
+                    mapping_config,
+                    indicator_restrictions,
+                )
                 conn.commit()
 
                 duration = round(time.time() - zip_start, 2)
