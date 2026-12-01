@@ -35,6 +35,9 @@ class ImportVersion3(ImportVersion2):
     INDICATORS_FILE = INDICATORS_FILE
     REPORTING_TABLES = ImportVersion2.REPORTING_TABLES + [EXTRA_TABLE]
     SKIP_REIMPORT_IF_UNCHANGED = True
+    # An empty value keeps its (ref_month, org_unit) row with a NULL, as version 1's
+    # table files did, so months without activity stay in the table.
+    KEEP_EMPTY_VALUES = True
     HASHED_FILES = ('orgunit.csv', INDICATORS_FILE)
     HASHED_METADATA_KEYS = ('includeIndicators',)
 
@@ -289,6 +292,10 @@ class ImportVersion3(ImportVersion2):
             resolved = EXTRA_TABLE, self._listed[key]
         self._resolved_table = resolved[0]
         return resolved
+
+    def _keeps_empty_value(self, table: str) -> bool:
+        # indicator_metrics has one row per indicator value: no value, no row.
+        return table != EXTRA_TABLE
 
     def _parse_value(self, raw: str):
         # v2 parses a value right after resolving its key, without the table.
