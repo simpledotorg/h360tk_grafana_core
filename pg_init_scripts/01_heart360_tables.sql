@@ -1625,11 +1625,17 @@ CREATE TABLE IF NOT EXISTS heart360tk_reporting.indicator_metrics (
     org_unit_id INTEGER NOT NULL,
     indicator_key TEXT NOT NULL,
     ref_month DATE NOT NULL,
-    value NUMERIC
+    value NUMERIC,
+    -- Leaf node that sent the value, so re-imports and purges remove exactly its
+    -- rows.  Set by the importer (its staging copy of this table leaves it empty).
+    source_key TEXT
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_indicator_metrics_key_month_org
     ON heart360tk_reporting.indicator_metrics (indicator_key, ref_month, org_unit_id);
+
+CREATE INDEX IF NOT EXISTS idx_indicator_metrics_source_key
+    ON heart360tk_reporting.indicator_metrics (source_key);
 
 GRANT INSERT, UPDATE, SELECT ON heart360tk_reporting.import_schedule_status TO heart360tk;
 
@@ -1728,7 +1734,10 @@ $$;
 
 -- =======================================================================================
 -- Function to delete all reporting data for a given leaf node (source key).
--- Deletes all rows in reporting tables for org units used only by the leaf node.
+-- Deletes the leaf node's indicator_metrics rows (by their source_key) and all
+-- rows in reporting tables for org units used only by the leaf node.  Reporting
+-- rows on org units shared with another leaf node are deleted only when there are
+-- any, and those leaf nodes are then re-imported to restore their values.
 -- Deletes leaf-node mapping and orphaned org units.
 -- Returns a JSON object with success status and message.
 -- =======================================================================================
@@ -1749,6 +1758,10 @@ DECLARE
     v_failed_leaf_nodes text[] := ARRAY[]::text[];
     v_error_message text;
     v_org_unit_id integer;
+    v_own_org_unit_ids integer[];
+    v_shared_org_unit_ids integer[];
+    v_deleted bigint;
+    v_shared_rows_deleted bigint := 0;
 
     v_report_tables text[] := ARRAY[
         'heart360_patients_category',
@@ -1788,6 +1801,12 @@ BEGIN
 
             -- 5. Reset source status
             UPDATE heart360tk_reporting.import_source_control SET data_status = 'no_data', last_purged_at = NOW();
+
+            -- 7. Delete indicator metrics
+            TRUNCATE TABLE heart360tk_reporting.indicator_metrics;
+
+            -- 8. Reset load signature
+            UPDATE heart360tk_reporting.import_source_control SET loaded_signature = NULL;
 
             RETURN jsonb_build_object(
                 'success', true,
@@ -1848,14 +1867,64 @@ BEGIN
     END IF;
 
     BEGIN
-        -- 2. Bulk delete reporting data (N tables * 1 query instead of N * M queries)
+        -- 2a. indicator_metrics rows carry the leaf node that sent them
+        DELETE FROM heart360tk_reporting.indicator_metrics
+        WHERE source_key = ANY (v_valid_leaf_nodes);
+
+        -- 2b. Reporting tables. Org units no leaf node outside this purge uses hold
+        -- only purged data: whole rows go.  Org units shared with another leaf node
+        -- may also hold its values.
+        SELECT
+            COALESCE(ARRAY_AGG(id) FILTER (WHERE NOT shared), ARRAY[]::integer[]),
+            COALESCE(ARRAY_AGG(id) FILTER (WHERE shared), ARRAY[]::integer[])
+        INTO v_own_org_unit_ids, v_shared_org_unit_ids
+        FROM (
+            SELECT u.id, EXISTS (
+                SELECT 1
+                FROM heart360tk_reporting.import_facility_mapping o
+                WHERE o.central_org_unit_id = u.id
+                  AND o.leaf_node_key <> ALL(v_valid_leaf_nodes)
+            ) AS shared
+            FROM unnest(v_central_org_unit_ids) AS u(id)
+        ) units;
+
         FOREACH v_table_name IN ARRAY v_report_tables
         LOOP
             EXECUTE format(
                 'DELETE FROM heart360tk_reporting.%I WHERE org_unit_id = ANY ($1)',
                 v_table_name
-            ) USING v_central_org_unit_ids;
+            ) USING v_own_org_unit_ids;
         END LOOP;
+        -- Rows with no source_key (written before it existed) on those org units
+        DELETE FROM heart360tk_reporting.indicator_metrics
+        WHERE org_unit_id = ANY (v_own_org_unit_ids);
+
+        -- Reporting rows on shared org units cannot be told apart by leaf node.
+        -- Usually there are none (data from external sources is in
+        -- indicator_metrics); when there are, delete them and re-import the other
+        -- leaf nodes on those org units to restore their values.
+        IF cardinality(v_shared_org_unit_ids) > 0 THEN
+            FOREACH v_table_name IN ARRAY v_report_tables
+            LOOP
+                EXECUTE format(
+                    'DELETE FROM heart360tk_reporting.%I WHERE org_unit_id = ANY ($1)',
+                    v_table_name
+                ) USING v_shared_org_unit_ids;
+                GET DIAGNOSTICS v_deleted = ROW_COUNT;
+                v_shared_rows_deleted := v_shared_rows_deleted + v_deleted;
+            END LOOP;
+
+            IF v_shared_rows_deleted > 0 THEN
+                UPDATE heart360tk_reporting.import_source_control
+                SET loaded_signature = NULL
+                WHERE source_key IN (
+                    SELECT leaf_node_key
+                    FROM heart360tk_reporting.import_facility_mapping
+                    WHERE central_org_unit_id = ANY (v_shared_org_unit_ids)
+                      AND leaf_node_key <> ALL(v_valid_leaf_nodes)
+                );
+            END IF;
+        END IF;
 
         -- 3. Bulk Hierarchy Deletion
         IF p_delete_hierarchy THEN
@@ -1908,7 +1977,7 @@ BEGIN
 
         -- 4. Bulk update import_source_control
         UPDATE heart360tk_reporting.import_source_control
-        SET data_status = 'no_data', last_purged_at = NOW()
+        SET data_status = 'no_data', last_purged_at = NOW(), loaded_signature = NULL
         WHERE source_key = ANY(v_valid_leaf_nodes);
 
     EXCEPTION WHEN OTHERS THEN

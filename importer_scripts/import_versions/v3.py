@@ -143,7 +143,8 @@ class ImportVersion3(ImportVersion2):
         Runs after delete_previous_data, so this source's own earlier values
         are gone: any value already stored on the org unit for one of this
         zip's indicators comes from another source and would be added to it.
-        Only org units both sources carry numbers on are shared.  Sharing with
+        One source's parent-only org unit (no numbers of its own, e.g. a
+        district) may also hold another source's numbers.  Sharing with
         a version 1 or 2 source stays refused, since their re-import deletes
         whole rows, the other source's numbers included.
         """
@@ -174,9 +175,7 @@ class ImportVersion3(ImportVersion2):
         others = cur.fetchall()
         if not others:
             return
-        if not carries_data or not all(
-            other_carries and is_v3 for _, other_carries, is_v3 in others
-        ):
+        if not all(is_v3 for _, _, is_v3 in others):
             super()._check_central_org_unit_free(
                 cur, source_key, row, central_id, carries_data, used_by_this_leaf
             )
@@ -225,6 +224,14 @@ class ImportVersion3(ImportVersion2):
         """Clear only the indicators this zip carries; the source's others stay."""
         self._listed = self._listed_indicators(metadata)
         with conn.cursor() as cur:
+            # indicator_metrics rows carry their source: clear this source's rows
+            # for the listed indicators wherever they are.
+            cur.execute(
+                'DELETE FROM heart360tk_reporting.indicator_metrics '
+                'WHERE source_key = %s AND indicator_key = ANY(%s)',
+                (source_key, sorted(self._listed.values())),
+            )
+
             cur.execute(
                 'SELECT DISTINCT central_org_unit_id '
                 'FROM heart360tk_reporting.import_facility_mapping WHERE leaf_node_key = %s',
@@ -236,7 +243,7 @@ class ImportVersion3(ImportVersion2):
 
             table_columns = {t: self._get_table_columns(conn, t) for t in self.REPORTING_TABLES}
             catalog, shared = self._indicator_catalog(table_columns)
-            by_table: dict[str, set[str]] = {EXTRA_TABLE: set(self._listed.values())}
+            by_table: dict[str, set[str]] = {}
             # Every listed indicator: a key in indicators.csv that is not
             # listed rejects the zip, so the file need not be read here.
             for key in self._listed:
@@ -244,13 +251,9 @@ class ImportVersion3(ImportVersion2):
                     table, column = self._resolve_indicator(key, catalog, shared)
                 except ValueError:
                     continue  # the import reports an unknown key with its lines
-                by_table.setdefault(table, set()).add(column)
+                if table != EXTRA_TABLE:
+                    by_table.setdefault(table, set()).add(column)
 
-            cur.execute(
-                'DELETE FROM heart360tk_reporting.indicator_metrics '
-                'WHERE org_unit_id = ANY(%s) AND indicator_key = ANY(%s)',
-                (org_unit_ids, sorted(by_table.pop(EXTRA_TABLE))),
-            )
             for table, columns in by_table.items():
                 cur.execute(
                     sql.SQL('UPDATE heart360tk_reporting.{} SET {} WHERE org_unit_id = ANY(%s)').format(
@@ -325,19 +328,23 @@ class ImportVersion3(ImportVersion2):
                         'ref_month': ref_month.isoformat(),
                         'value': value,
                     }
-                    writer.writerow(record[column] for column in columns)
+                    # source_key is left empty (NULL): the insert sets it.
+                    writer.writerow(record.get(column, '') for column in columns)
 
     def _mapped_insert_sql(self, table_name, table_columns, temp_table):
         if table_name != EXTRA_TABLE:
             return super()._mapped_insert_sql(table_name, table_columns, temp_table)
         # Keyed by indicator_key too, and value is not a count of the base kind.
+        # source_key records the leaf node that sent the value, so deleting
+        # (re-import, purge) removes exactly its rows.
         return sql.SQL(
-            'INSERT INTO heart360tk_reporting.{table} (org_unit_id, indicator_key, ref_month, value) '
-            'SELECT m.central_org_unit_id, t.indicator_key, t.ref_month, SUM(t.value) '
+            'INSERT INTO heart360tk_reporting.{table} '
+            '(org_unit_id, indicator_key, ref_month, value, source_key) '
+            'SELECT m.central_org_unit_id, t.indicator_key, t.ref_month, SUM(t.value), m.leaf_node_key '
             'FROM {temp} t '
             'JOIN heart360tk_reporting.import_facility_mapping m '
             '  ON m.leaf_node_key = %s AND m.leaf_org_unit_id = t.org_unit_id '
-            'GROUP BY m.central_org_unit_id, t.indicator_key, t.ref_month '
+            'GROUP BY m.central_org_unit_id, t.indicator_key, t.ref_month, m.leaf_node_key '
             'ON CONFLICT (org_unit_id, indicator_key, ref_month) DO UPDATE '
             'SET value = COALESCE({table}.value + EXCLUDED.value, {table}.value, EXCLUDED.value)'
         ).format(table=sql.Identifier(table_name), temp=sql.Identifier(temp_table))
