@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/sftp-upload/eligible_population_and_prevalence.zip (import version 3) from the
+"""Build data/sftp-upload/eligible_population_and_prevelance.zip (import version 3) from the
 2026 population extract, and the org unit mapping rules that place it on the central node.
 
 Sources and the production steps are in data/population/README.md.
@@ -26,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXTRACT = HERE / "population_2026.csv"
-SOURCE_KEY = "eligible_population_and_prevalence"
+SOURCE_KEY = "eligible_population_and_prevelance"
 ZIP = HERE.parent / "sftp-upload" / f"{SOURCE_KEY}.zip"
 SCREENING_KEY = "screening_indicators"  # the demo screening zip uses the same org units
 MAPPING = HERE.parents[1] / "config" / "orgunit_mapping" / "mapping.yaml"

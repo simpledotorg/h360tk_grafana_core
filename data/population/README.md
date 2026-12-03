@@ -7,7 +7,7 @@ The screening and treatment cascades need two numbers for every place:
 | `population.eligible_18plus` | Adults aged 18 and over | First bar of the screening cascade |
 | `population.htn_prevalence_pct` | Share of adults 18+ with hypertension, as a percent (28.25 means 28.25%) | Estimated adults with hypertension = eligible 18+ × prevalence; first bar of the treatment cascade |
 
-They arrive as an import version 3 zip with `source_key` **`eligible_population_and_prevalence`**: [`../sftp-upload/eligible_population_and_prevalence.zip`](../sftp-upload/eligible_population_and_prevalence.zip). Only that source may send these two keys, and only `screening_indicators` may send the screening keys. `restricted_indicator_groups` in `config/orgunit_mapping/mapping.yaml` enforces both rules. The source names are generic on purpose, so that anyone outside the H360 team can tell what each file holds.
+They arrive as an import version 3 zip with `source_key` **`eligible_population_and_prevelance`**: [`../sftp-upload/eligible_population_and_prevelance.zip`](../sftp-upload/eligible_population_and_prevelance.zip). Only that source may send these two keys, and only `screening_indicators` may send the screening keys. `restricted_indicator_groups` in `config/orgunit_mapping/mapping.yaml` enforces both rules. The source names are generic on purpose, so that anyone outside the H360 team can tell what each file holds. The spelling "prevelance" is the source key Gyan chose in H360-517 (4ec40b6); it is kept as is so the two branches agree.
 
 This is a one-time upload. Upload it again only when a new year's figures are published.
 
@@ -87,7 +87,7 @@ The central node already has org units from the EHR leaf nodes, with their own n
 
 ### Blocker: the importer refuses districts that EHR facilities sit under
 
-Tested on 3 Dec 2026 with the importer from H360-517. If a population or screening place is mapped onto a district that is **also the parent of an EHR leaf node's facilities**, the leaf node that imports second fails with `Mapping conflict: "<district>" ... is already used by eligible_population_and_prevalence`. Its data is then not imported at all.
+Tested on 3 Dec 2026 with the importer from H360-517. If a population or screening place is mapped onto a district that is **also the parent of an EHR leaf node's facilities**, the leaf node that imports second fails with `Mapping conflict: "<district>" ... is already used by eligible_population_and_prevelance`. Its data is then not imported at all.
 
 - **Why:** the importer lets two sources share a parent only when neither one puts numbers on it. Population and screening numbers do sit on the district. EHR numbers sit on the facilities below it, in other tables, so in practice nothing would be added together.
 - **What this means:** in Indonesia, the districts we most want, the ones with puskesmas on Heart360, are the ones that fail.
@@ -108,7 +108,7 @@ Tested on 3 Dec 2026 with the importer from H360-517. If a population or screeni
    Without `--from-xlsx`, it builds from the CSV already in the folder.
    - The script stops if the totals don't add up: 38 provinces, 514 regencies/cities, the national 18+ total, and every province equal to the sum of its regencies/cities.
    - **For a new year:** update `YEAR` and `NATIONAL_18PLUS` in the script. Also update the 514 count if regencies/cities change.
-4. **Deploy the new `mapping.yaml`** to the central node, then **upload** `eligible_population_and_prevalence.zip` to its SFTP import folder. The next import run loads it. Re-uploading the same file changes nothing.
+4. **Deploy the new `mapping.yaml`** to the central node, then **upload** `eligible_population_and_prevelance.zip` to its SFTP import folder. The next import run loads it. Re-uploading the same file changes nothing.
 5. **Check on the central node** that DKI Jakarta adds up to its KMK figure and that a few regencies/cities show the right numbers.
 
 In production, the screening zip (`screening_indicators.zip`) comes from Kemenkes's CKG screening data. It is uploaded several times a month. Each upload replaces everything that source sent before, so **every upload must hold all months so far this year**, not only the new ones. If it uses Kemendagri codes as ids, the shared mapping rules cover it; if it uses other ids, it needs its own rules. The sample here is not real data.
