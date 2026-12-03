@@ -144,9 +144,12 @@ class ImportVersion3(ImportVersion2):
         are gone: any value already stored on the org unit for one of this
         zip's indicators comes from another source and would be added to it.
         One source's parent-only org unit (no numbers of its own, e.g. a
-        district) may also hold another source's numbers.  Sharing with
-        a version 1 or 2 source stays refused, since their re-import deletes
-        whole rows, the other source's numbers included.
+        district) may also hold another source's numbers.  When this zip sends only
+        indicator_metrics values and the unit has no rows in the other reporting
+        tables, any source may share it: every re-import deletes only its own
+        indicator_metrics rows, and a version 1 or 2 source that later sends numbers
+        for the unit is refused by its own check.  This looks at rows, not at
+        loaded_signature, because a purge clears the signatures.
         """
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
@@ -155,7 +158,8 @@ class ImportVersion3(ImportVersion2):
                 cur, source_key, row, central_id, carries_data, used_by_this_leaf
             )
 
-        # A version 3 source saves a loaded_signature; versions 1 and 2 do not.
+        # A version 3 source saves a loaded_signature; versions 1 and 2 do not.  A purge
+        # clears it, so it is used only when the unit has rows outside indicator_metrics.
         cur.execute(
             '''
             SELECT m.leaf_node_key,
@@ -175,7 +179,8 @@ class ImportVersion3(ImportVersion2):
         others = cur.fetchall()
         if not others:
             return
-        if not all(is_v3 for _, _, is_v3 in others):
+        indicators_only = not self._own_columns and not self._has_reporting_rows(cur, central_id)
+        if not indicators_only and not all(is_v3 for _, _, is_v3 in others):
             super()._check_central_org_unit_free(
                 cur, source_key, row, central_id, carries_data, used_by_this_leaf
             )

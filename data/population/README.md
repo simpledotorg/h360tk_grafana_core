@@ -91,13 +91,13 @@ The central node already has org units from the EHR leaf nodes, with their own n
   - 8 regencies/cities are "review only" aliases, so no rule was written for them: Subulussalam, Pelalawan, Demak, Paser, Sitaro, Pangkajene, and Kabupaten and Kota Jayapura (both match one "Dinkes Jayapura"). Add a rule by hand in `population_2026.csv` (`central_name`, `central_parent`) once confirmed.
   - Refresh the snapshot before go-live, because the dashboard gains units over time.
 
-### Blocker: the importer refuses districts that EHR facilities sit under
+### Districts that EHR facilities sit under (fixed locally, waiting for review)
 
-Tested on 3 Dec 2026 with the importer from H360-517. If a population or screening place is mapped onto a district that is **also the parent of an EHR leaf node's facilities**, the leaf node that imports second fails with `Mapping conflict: "<district>" ... is already used by eligible_population_and_prevelance`. Its data is then not imported at all.
+Tested on 3 Dec 2026 with the importer from H360-517. If a population or screening place is mapped onto a district that is **also the parent of an EHR leaf node's facilities**, the file that imports second fails with `Mapping conflict: "<district>" ... is already used by eligible_population_and_prevelance`. None of its data is imported.
 
-- **Why:** the importer lets two sources share a parent only when neither one puts numbers on it. Population and screening numbers do sit on the district. EHR numbers sit on the facilities below it, in other tables, so in practice nothing would be added together.
+- **Why:** the importer lets two sources share a parent only when neither one puts numbers on it. When an EHR file is uploaded again, the importer clears that source's rows on every place it maps, including the district. Without the refusal, that would delete the district's population.
 - **What this means:** in Indonesia, the districts we most want, the ones with puskesmas on Heart360, are the ones that fail.
-- **What needs to happen:** the importer must allow a version 3 source's `indicator_metrics` values on an org unit that a version 1 or 2 source uses only as a parent. This is for Gyan to change and test in H360-517.
+- **Fix on H360-321 (not yet reviewed by Gyan):** in `importer_scripts/import_versions/base.py` and `v3.py`, an EHR upload now clears only its own rows in `indicator_metrics`. A district whose only values are in `indicator_metrics`, such as population and screening, may then be shared with EHR sources that use it only as a parent. The check looks at the rows on the district, because the importer stores no version per source and a purge clears `loaded_signature`. Still refused: two sources sending numbers for the same puskesmas, EHR numbers on the district itself, and a version 3 file sending EHR columns for a district that EHR sources use. Tested end to end on a local leaf and central node on 3 Dec 2026, including re-uploads, both upload orders and a purge.
 
 ## What to do in production
 
@@ -124,4 +124,4 @@ In production, the screening zip (`screening_indicators.zip`) comes from Kemenke
 - Confirm the source of the regency/city prevalence file with Naufal or BKPK, and whether we may use it in a public dashboard.
 - Decide what to show at province and national level: the weighted figure we calculate, or the published SKI province figure. Today the dashboard would show the weighted figure.
 - Confirm the 6 rows with a code/name mismatch.
-- Fix the importer blocker above (Gyan).
+- Gyan to review the importer fix above and bring it into H360-517.
