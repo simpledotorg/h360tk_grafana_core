@@ -100,6 +100,41 @@ leaf_node_3:
     # it automatically into Level 1'' > Level 2'' > Level 3''.
 
 
+# --- Leaf node: kemenkes_screening ------------------------------------------
+# This leaf sends level 1 units named with Kemenkes codes. Each is placed at
+# level 2 under DKI JAKARTA (created if it does not exist yet), so
+# kemenkes_screening and satusahat share one hierarchy: DKI JAKARTA > Kota ...
+kemenkes_screening:
+  mappings:
+    - sourceOrgUnitId: "3171"
+      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3471"
+      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+
+
+# --- Leaf node: satusahat ---------------------------------------------------
+# Same idea as kemenkes_screening: each unit joins the level 2 unit of the
+# same name under DKI JAKARTA.
+satusahat:
+  mappings:
+    - sourceOrgUnitId: "3171"
+      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3401"
+      targetOrgUnitName: "Kulon Progo"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3471"
+      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+
+
 # ============================================================================
 # HOW TO DO A MAPPING  (simple step-by-step guide)
 # ----------------------------------------------------------------------------
