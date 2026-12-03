@@ -1,0 +1,350 @@
+import csv
+import logging
+from decimal import Decimal, InvalidOperation
+
+from psycopg2 import sql
+
+from import_versions.v2 import ImportVersion2
+from orgunit_mapping import IndicatorRestrictions, MappingRule
+
+log = logging.getLogger(__name__)
+
+EXTRA_TABLE = 'indicator_metrics'
+# The v3 data file; v2 keeps heart360_merged_indicators.csv.
+INDICATORS_FILE = 'indicators.csv'
+
+
+class ImportVersion3(ImportVersion2):
+    """Version 2 plus dynamic indicators.
+
+    Every indicator_key in indicators.csv must be listed in metadata.json
+    includeIndicators, or the whole zip is rejected and nothing is imported.
+    Listed indicators that are reporting columns load into the reporting tables
+    as in version 2; any other listed key loads into indicator_metrics.
+
+    Org units and reporting tables are ingested as in version 2.  On top of it:
+      * the zip is re-imported only when indicators.csv, orgunit.csv,
+        includeIndicators or its mapping.yaml rules changed (see importer.py);
+      * an indicator in one of mapping.yaml's restricted_indicator_groups may
+        only be listed in includeIndicators by that group's allowed_sources
+        (any key in indicators.csv must be listed, so this covers the file);
+      * two version 3 sources may map onto the same central org unit, but not
+        send the same indicator for it — see _check_central_org_unit_free.
+    """
+
+    INDICATORS_FILE = INDICATORS_FILE
+    REPORTING_TABLES = ImportVersion2.REPORTING_TABLES + [EXTRA_TABLE]
+    SKIP_REIMPORT_IF_UNCHANGED = True
+    # An empty value keeps its (ref_month, org_unit) row with a NULL, as version 1's
+    # table files did, so months without activity stay in the table.
+    KEEP_EMPTY_VALUES = True
+    HASHED_FILES = ('orgunit.csv', INDICATORS_FILE)
+    HASHED_METADATA_KEYS = ('includeIndicators',)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._listed: dict[str, str] = {}
+        self._resolved_table: str | None = None
+        self._restrictions = IndicatorRestrictions()
+        self._catalog: tuple[dict, dict] = ({}, {})
+        self._own_indicators: frozenset[str] = frozenset()
+        # This zip's indicators by where they are stored: reporting table ->
+        # columns, and lower-cased indicator_metrics keys.
+        self._own_columns: dict[str, set[str]] = {}
+        self._own_metric_keys: set[str] = set()
+        # Per-zip caches: the importer is created afresh for every zip.
+        self._table_columns: dict[str, list[str]] = {}
+        self._canonical: dict[str, str] = {}
+
+    def use_indicator_rules(self, restrictions: IndicatorRestrictions) -> None:
+        """Set mapping.yaml's restricted_indicator_groups."""
+        self._restrictions = restrictions
+
+    def import_zip(
+        self,
+        conn,
+        extract_dir: str,
+        metadata: dict,
+        mapping_rules: list[MappingRule] | None = None,
+    ) -> None:
+        self._listed = self._listed_indicators(metadata)
+        table_columns = {t: self._get_table_columns(conn, t) for t in self.REPORTING_TABLES}
+        self._catalog = self._indicator_catalog(table_columns)
+        # includeIndicators alone: a key in indicators.csv that is not listed
+        # rejects the zip anyway, so the file need not be read for this.
+        self._own_indicators = self._canonical_indicators(self._listed)
+        self._check_restricted_indicators(metadata.get('source_key', ''))
+        catalog, shared = self._catalog
+        self._own_columns, self._own_metric_keys = {}, set()
+        for key in self._listed:
+            try:
+                table, column = ImportVersion2._resolve_indicator(self, key, catalog, shared)
+            except ValueError:
+                self._own_metric_keys.add(key)
+            else:
+                self._own_columns.setdefault(table, set()).add(column)
+        super().import_zip(conn, extract_dir, metadata, mapping_rules=mapping_rules)
+
+    def _get_table_columns(self, conn, table_name: str) -> list[str]:
+        # Asked for by delete_previous_data, both import_zip levels and every
+        # table copy; the columns do not change during an import.
+        if table_name not in self._table_columns:
+            self._table_columns[table_name] = super()._get_table_columns(conn, table_name)
+        return self._table_columns[table_name]
+
+    def _canonical_indicator(self, key: str) -> str:
+        """One spelling per indicator, so ``nb_x``, ``table.nb_x`` and
+        ``heart360_table.nb_x`` compare equal: ``<table>.<column>`` for a
+        reporting column, else the lower-cased key.
+
+        ImportVersion2's lookup is used so the includeIndicators check in
+        _resolve_indicator does not apply here.
+        """
+        key = key.strip().lower()
+        if key not in self._canonical:
+            catalog, shared = self._catalog
+            try:
+                table, column = ImportVersion2._resolve_indicator(self, key, catalog, shared)
+            except ValueError:
+                self._canonical[key] = key
+            else:
+                self._canonical[key] = f'{table.removeprefix(self.TABLE_PREFIX)}.{column}'
+        return self._canonical[key]
+
+    def _canonical_indicators(self, keys) -> frozenset[str]:
+        return frozenset(map(self._canonical_indicator, keys))
+
+    def _check_restricted_indicators(self, source_key: str) -> None:
+        """Reject the zip when it sends an indicator its source is not allowed to."""
+        forbidden = {
+            self._canonical_indicator(key): group
+            for key, group in self._restrictions.forbidden_for(source_key).items()
+        }
+        refused = sorted(self._own_indicators & forbidden.keys())
+        if not refused:
+            return
+        raise ValueError(
+            f'source_key {source_key!r} is not allowed to send {len(refused)} '
+            f'restricted indicator(s): {", ".join(refused)}'
+        )
+
+    def _check_central_org_unit_free(
+        self,
+        cur,
+        source_key: str,
+        row: dict,
+        central_id: int,
+        carries_data: bool,
+        used_by_this_leaf: dict[int, tuple[int, str, bool]],
+    ) -> None:
+        """Version 2's check, except that version 3 sources may share an org unit
+        as long as they do not send the same indicator for it.
+
+        Runs after delete_previous_data, so this source's own earlier values
+        are gone: any value already stored on the org unit for one of this
+        zip's indicators comes from another source and would be added to it.
+        One source's parent-only org unit (no numbers of its own, e.g. a
+        district) may also hold another source's numbers.  Sharing with
+        a version 1 or 2 source stays refused, since their re-import deletes
+        whole rows, the other source's numbers included.
+        """
+        same_leaf = used_by_this_leaf.get(central_id)
+        if same_leaf is not None and (carries_data or same_leaf[2]):
+            # Two org units of this zip on one central org unit: version 2's error.
+            super()._check_central_org_unit_free(
+                cur, source_key, row, central_id, carries_data, used_by_this_leaf
+            )
+
+        # A version 3 source saves a loaded_signature; versions 1 and 2 do not.
+        cur.execute(
+            '''
+            SELECT m.leaf_node_key,
+                   bool_and(m.carries_data),
+                   bool_and(s.loaded_signature IS NOT NULL)
+            FROM heart360tk_reporting.import_facility_mapping m
+            LEFT JOIN heart360tk_reporting.import_source_control s
+              ON s.source_key = m.leaf_node_key
+            WHERE m.central_org_unit_id = %s
+              AND m.leaf_node_key <> %s
+              AND (m.carries_data OR %s)
+            GROUP BY 1
+            ORDER BY 1
+            ''',
+            (central_id, source_key, carries_data),
+        )
+        others = cur.fetchall()
+        if not others:
+            return
+        if not all(is_v3 for _, _, is_v3 in others):
+            super()._check_central_org_unit_free(
+                cur, source_key, row, central_id, carries_data, used_by_this_leaf
+            )
+            return
+
+        duplicates = self._indicators_stored_on(cur, central_id)
+        if not duplicates:
+            return
+        cur.execute('SELECT name FROM heart360tk_schema.org_units WHERE id = %s', (central_id,))
+        central_name = cur.fetchone()[0]
+        raise ValueError(
+            f'Duplicate indicator: "{central_name}" (central id {central_id}) already has '
+            f'{", ".join(duplicates)} from {", ".join(key for key, _, _ in others)}. '
+            f'Two sources may share an org unit only for different indicators. Stop '
+            f'sending these indicators for your org unit "{row["name"]}" (id '
+            f'{row["leaf_id"]}), or map it to a different central org unit.'
+        )
+
+    def _indicators_stored_on(self, cur, central_id: int) -> list[str]:
+        """This zip's indicators that already have a value on the central org unit."""
+        found = []
+        if self._own_metric_keys:
+            cur.execute(
+                'SELECT DISTINCT lower(indicator_key) FROM heart360tk_reporting.indicator_metrics '
+                'WHERE org_unit_id = %s AND lower(indicator_key) = ANY(%s)',
+                (central_id, sorted(self._own_metric_keys)),
+            )
+            found += [key for (key,) in cur.fetchall()]
+        for table, columns in sorted(self._own_columns.items()):
+            columns = sorted(columns)
+            cur.execute(
+                sql.SQL('SELECT {} FROM heart360tk_reporting.{} WHERE org_unit_id = %s').format(
+                    sql.SQL(', ').join(
+                        sql.SQL('bool_or({} IS NOT NULL)').format(sql.Identifier(c))
+                        for c in columns
+                    ),
+                    sql.Identifier(table),
+                ),
+                (central_id,),
+            )
+            dataset = table.removeprefix(self.TABLE_PREFIX)
+            found += [f'{dataset}.{c}' for c, has in zip(columns, cur.fetchone()) if has]
+        return sorted(found)
+
+    def delete_previous_data(self, conn, source_key, extract_dir, metadata) -> None:
+        """Clear only the indicators this zip carries; the source's others stay."""
+        self._listed = self._listed_indicators(metadata)
+        with conn.cursor() as cur:
+            # indicator_metrics rows carry their source: clear this source's rows
+            # for the listed indicators wherever they are.
+            cur.execute(
+                'DELETE FROM heart360tk_reporting.indicator_metrics '
+                'WHERE source_key = %s AND indicator_key = ANY(%s)',
+                (source_key, sorted(self._listed.values())),
+            )
+
+            cur.execute(
+                'SELECT DISTINCT central_org_unit_id '
+                'FROM heart360tk_reporting.import_facility_mapping WHERE leaf_node_key = %s',
+                (source_key,),
+            )
+            org_unit_ids = [row[0] for row in cur.fetchall()]
+            if not org_unit_ids:
+                return
+
+            table_columns = {t: self._get_table_columns(conn, t) for t in self.REPORTING_TABLES}
+            catalog, shared = self._indicator_catalog(table_columns)
+            by_table: dict[str, set[str]] = {}
+            # Every listed indicator: a key in indicators.csv that is not
+            # listed rejects the zip, so the file need not be read here.
+            for key in self._listed:
+                try:
+                    table, column = self._resolve_indicator(key, catalog, shared)
+                except ValueError:
+                    continue  # the import reports an unknown key with its lines
+                if table != EXTRA_TABLE:
+                    by_table.setdefault(table, set()).add(column)
+
+            for table, columns in by_table.items():
+                cur.execute(
+                    sql.SQL('UPDATE heart360tk_reporting.{} SET {} WHERE org_unit_id = ANY(%s)').format(
+                        sql.Identifier(table),
+                        sql.SQL(', ').join(
+                            sql.SQL('{} = NULL').format(sql.Identifier(c)) for c in sorted(columns)
+                        ),
+                    ),
+                    (org_unit_ids,),
+                )
+
+    @staticmethod
+    def _listed_indicators(metadata: dict) -> dict[str, str]:
+        listed = metadata.get('includeIndicators')
+        if not isinstance(listed, list) or not all(
+            isinstance(key, str) and key.strip() for key in listed
+        ):
+            raise ValueError(
+                'metadata.json must have includeIndicators, a list of indicator keys'
+            )
+        return {key.strip().lower(): key.strip() for key in listed}
+
+    def _indicator_catalog(self, table_columns):
+        # indicator_metrics' own columns are not indicators.
+        return super()._indicator_catalog(
+            {table: cols for table, cols in table_columns.items() if table != EXTRA_TABLE}
+        )
+
+    def _resolve_indicator(self, key, catalog, shared):
+        if key not in self._listed:
+            raise ValueError(
+                f'indicator_key {key!r} is not listed in metadata.json includeIndicators'
+            )
+        try:
+            resolved = super()._resolve_indicator(key, catalog, shared)
+        except ValueError:
+            if key in shared or key not in self._listed:
+                raise
+            resolved = EXTRA_TABLE, self._listed[key]
+        self._resolved_table = resolved[0]
+        return resolved
+
+    def _keeps_empty_value(self, table: str) -> bool:
+        # indicator_metrics has one row per indicator value: no value, no row.
+        return table != EXTRA_TABLE
+
+    def _parse_value(self, raw: str):
+        # v2 parses a value right after resolving its key, without the table.
+        if self._resolved_table != EXTRA_TABLE:
+            return super()._parse_value(raw)
+        try:
+            value = Decimal(raw)
+        except InvalidOperation:
+            raise ValueError(f'value {raw!r} is not a number') from None
+        if not value.is_finite():
+            raise ValueError(f'value {raw!r} is not a number')
+        return value
+
+    @staticmethod
+    def _write_table_csv(path: str, columns: list[str], rows) -> None:
+        if 'indicator_key' not in columns:
+            ImportVersion2._write_table_csv(path, columns, rows)
+            return
+        with open(path, 'w', encoding='utf-8', newline='') as csv_file:
+            writer = csv.writer(csv_file)
+            writer.writerow(columns)
+            for (ref_month, org_unit_id), values in sorted(rows.items()):
+                for indicator_key, value in sorted(values.items()):
+                    record = {
+                        'org_unit_id': org_unit_id,
+                        'indicator_key': indicator_key,
+                        'ref_month': ref_month.isoformat(),
+                        'value': value,
+                    }
+                    # source_key is left empty (NULL): the insert sets it.
+                    writer.writerow(record.get(column, '') for column in columns)
+
+    def _mapped_insert_sql(self, table_name, table_columns, temp_table):
+        if table_name != EXTRA_TABLE:
+            return super()._mapped_insert_sql(table_name, table_columns, temp_table)
+        # Keyed by indicator_key too, and value is not a count of the base kind.
+        # source_key records the leaf node that sent the value, so deleting
+        # (re-import, purge) removes exactly its rows.
+        return sql.SQL(
+            'INSERT INTO heart360tk_reporting.{table} '
+            '(org_unit_id, indicator_key, ref_month, value, source_key) '
+            'SELECT m.central_org_unit_id, t.indicator_key, t.ref_month, SUM(t.value), m.leaf_node_key '
+            'FROM {temp} t '
+            'JOIN heart360tk_reporting.import_facility_mapping m '
+            '  ON m.leaf_node_key = %s AND m.leaf_org_unit_id = t.org_unit_id '
+            'GROUP BY m.central_org_unit_id, t.indicator_key, t.ref_month, m.leaf_node_key '
+            'ON CONFLICT (org_unit_id, indicator_key, ref_month) DO UPDATE '
+            'SET value = COALESCE({table}.value + EXCLUDED.value, {table}.value, EXCLUDED.value)'
+        ).format(table=sql.Identifier(table_name), temp=sql.Identifier(temp_table))
