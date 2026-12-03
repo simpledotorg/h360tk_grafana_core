@@ -48,14 +48,14 @@ restricted_indicator_groups:
       - screening.raised_bp
       - screening.starter_medicine
     allowed_sources:
-      - kemenkes_screening
+      - screening_indicators
 
   population:
     indicators:
       - population.eligible_18plus
       - population.htn_prevalence_pct
     allowed_sources:
-      - satusahat
+      - eligible_population_and_prevelance
 
 
 # --- Leaf node: leaf_node_1 -------------------------------------------------
