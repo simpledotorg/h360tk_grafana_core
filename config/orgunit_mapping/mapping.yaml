@@ -162,7 +162,7 @@ eligible_population_and_prevelance:
       targetOrgUnitName: "Jawa Tengah"
       targetOrgUnitHierarchy: []
     - sourceOrgUnitId: "3322"  # Semarang
-      targetOrgUnitName: "KAB. SEMARANG | Review only: KAB. SEMARANG"
+      targetOrgUnitName: "KAB. SEMARANG"
       targetOrgUnitHierarchy: ["Jawa Tengah"]
     - sourceOrgUnitId: "3374"  # Kota Semarang
       targetOrgUnitName: "Kota Semarang"

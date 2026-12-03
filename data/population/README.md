@@ -43,7 +43,7 @@ Naufal joined these in *HEARTS360_Hypertension_Population_Province_City_EN_2026-
 - In every province, the regencies/cities add up to the province total.
 - Prevalence weighted by population across all 514 regencies/cities gives 30.8%, the SKI national figure. The weighted figure for each province is within 0.05 percentage points of the published province figure (DKI Jakarta 30.88 vs 30.9; Jawa Barat 34.37 vs 34.4; Kalimantan Tengah 40.72 vs 40.7).
 - Gyan's importer (branch H360-517) ran against a new central database, Postgres with this branch's `pg_init_scripts` and `app.is_central_node=true`, reading the zips over SFTP:
-  - Both zips passed validation and imported: 552 org units, 12,336 population rows and 24 screening rows.
+  - Both zips passed validation and imported: 24 screening rows, and (before the zip was limited to places on central, see "Mapping" below) 552 org units and 12,336 population rows.
   - The screening and population sources landed on the **same** central org units. No duplicates were created.
   - A second run with all five sample zips (three EHR leaf nodes plus the two v3 zips) and the generated mapping imported everything. Kota Jakarta Pusat landed on `KOTA ADM. JAKARTA PUSAT` under `DKI JAKARTA`.
   - Summing regencies/cities under DKI Jakarta gives 7,937,946, the KMK province figure.
@@ -63,6 +63,7 @@ Naufal joined these in *HEARTS360_Hypertension_Population_Province_City_EN_2026-
 
 ## How the file is laid out
 
+- **Only places that already exist on central are sent**: the 17 provinces and 34 regencies/cities that have a rule (see "Mapping" below). The CSV keeps all 552 places, and the build script still checks them against the KMK totals.
 - `orgunit.csv`:
   - provinces at level 1, with `id` = the 2-digit code (31) and no parent;
   - regencies/cities at level 2, with `id` = the 4-digit code (3171) and the province as parent.
@@ -79,7 +80,12 @@ Naufal joined these in *HEARTS360_Hypertension_Population_Province_City_EN_2026-
 The central node already has org units from the EHR leaf nodes, with their own names: `DKI JAKARTA`, `KOTA ADM. JAKARTA PUSAT`, `Dinkes Aceh Singkil`. We don't rename anything. Each place in our zips keeps its Kemendagri code and name, and `config/orgunit_mapping/mapping.yaml` says where it goes.
 
 - **Rules come from Naufal's comparison** with a snapshot of the national dashboard (2,532 org units, 18 Nov 2026). The build script writes one rule for every exact match: **17 provinces and 34 regencies/cities**. Both sources share these rules (the YAML anchor `kemendagri_to_central`).
-- **A place with no rule** is created under its own name. A regency/city with no rule follows its province, so under a matched province it sits next to that province's existing units. 21 provinces and 472 regencies/cities have no match today.
+- **A place with no rule is not sent.** If it were, the importer would create it on central as an extra location with no patients, and the location tree would list about 500 empty places. 21 provinces and 480 regencies/cities have no rule today.
+- **What this means for the numbers:** population is counted only where there is EHR data, so the cascades compare the same places on both sides.
+  - All Locations shows 17,978,504 adults, not the national 207,188,439.
+  - DKI Jakarta (6 of 6 regencies/cities) and DI Yogyakarta (5 of 5) show their full KMK figures.
+  - Most other matched provinces show only 1 to 3 regencies/cities, for example Jawa Barat 1,924,228 of 37,100,350.
+- **When an EHR district is added to central**, set its `central_name` and `central_parent` in `population_2026.csv`, run the build script and upload the zip again.
 - **Needs a person to decide:**
   - Jawa Tengah and DI Yogyakarta each have **two** province roots on the dashboard. The rules use the first; confirm which one.
   - 8 regencies/cities are "review only" aliases, so no rule was written for them: Subulussalam, Pelalawan, Demak, Paser, Sitaro, Pangkajene, and Kabupaten and Kota Jayapura (both match one "Dinkes Jayapura"). Add a rule by hand in `population_2026.csv` (`central_name`, `central_parent`) once confirmed.
@@ -109,9 +115,9 @@ Tested on 3 Dec 2026 with the importer from H360-517. If a population or screeni
    - The script stops if the totals don't add up: 38 provinces, 514 regencies/cities, the national 18+ total, and every province equal to the sum of its regencies/cities.
    - **For a new year:** update `YEAR` and `NATIONAL_18PLUS` in the script. Also update the 514 count if regencies/cities change.
 4. **Deploy the new `mapping.yaml`** to the central node, then **upload** `eligible_population_and_prevelance.zip` to its SFTP import folder. The next import run loads it. Re-uploading the same file changes nothing.
-5. **Check on the central node** that DKI Jakarta adds up to its KMK figure and that a few regencies/cities show the right numbers.
+5. **Check on the central node** that DKI Jakarta adds up to its KMK figure, that a few regencies/cities show the right numbers, and that no new locations appeared in the location tree.
 
-In production, the screening zip (`screening_indicators.zip`) comes from Kemenkes's CKG screening data. It is uploaded several times a month. Each upload replaces everything that source sent before, so **every upload must hold all months so far this year**, not only the new ones. If it uses Kemendagri codes as ids, the shared mapping rules cover it; if it uses other ids, it needs its own rules. The sample here is not real data.
+In production, the screening zip (`screening_indicators.zip`) comes from Kemenkes's CKG screening data. It is uploaded several times a month. Each upload replaces everything that source sent before, so **every upload must hold all months so far this year**, not only the new ones. If it uses Kemendagri codes as ids, the shared mapping rules cover it; if it uses other ids, it needs its own rules. **It must send only places that exist on central** (the same 51 as the population zip). Any other place would be created on central as an extra location. The sample here is not real data and has only two regencies/cities, both on central.
 
 ## Open questions
 

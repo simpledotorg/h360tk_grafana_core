@@ -11,7 +11,8 @@ Sources and the production steps are in data/population/README.md.
       (HEARTS360_Hypertension_Population_Province_City_EN_2026-11-18.xlsx), then build the zip
 
 The zip has one org unit per Kemendagri code (province level 1, regency/city level 2) and, for
-every regency/city and every month of 2026, the two population indicators. Provinces carry no
+every regency/city and every month of 2026, the two population indicators. It holds only the
+places that already exist on central (a central_name in the CSV). Provinces carry no
 values: a province is the sum of its regencies/cities, so sending both would count twice.
 """
 from __future__ import annotations
@@ -61,7 +62,8 @@ def from_xlsx(path: str) -> None:
         # Naufal matched each place to the national dashboard snapshot (18 Nov 2026). Only exact
         # matches become mapping rules; "Review only" aliases wait for the owner to confirm them.
         central = v[col["National Dashboard Name(s)"]] if v[col["Dashboard Comparison"]] == "Matched" else ""
-        central = (central or "").split(";")[0].strip()  # two roots for one province: first one, see README
+        # Two roots for one province: take the first (see README). A cell can also add an alias after "|".
+        central = (central or "").split(";")[0].split("|")[0].strip()
         rows.append({
             "kemendagri_code": v[col["Area Code (Candidate)"]],
             "level": 1 if is_prov else 2,
@@ -109,6 +111,14 @@ def build() -> None:
         assert kids == int(p["population_18plus"]), (p["name"], kids, p["population_18plus"])
     assert all(0 < Decimal(u["htn_prevalence_pct"]) < 100 for u in units)
 
+    # Send only places that already exist on central (they have a central_name from the national
+    # dashboard, whose places come from the EHR leaf nodes). Any other place would be created on
+    # central as an extra location with no patients.
+    provinces = [p for p in provinces if p["central_name"]]
+    units = [u for u in units if u["central_name"]]
+    kept = {p["kemendagri_code"] for p in provinces}
+    assert all(u["province_code"] in kept for u in units), "a matched regency/city has an unmatched province"
+
     orgunit = io.StringIO()
     w = csv.writer(orgunit, lineterminator="\n")
     w.writerow(["id", "name", "level", "parent_id"])
@@ -144,8 +154,7 @@ def build() -> None:
 def write_mapping(rows: list[dict]) -> None:
     """Rewrite the generated block of mapping.yaml: one rule per place that exists on central.
 
-    Places with no rule are imported under their own name. A regency/city with no rule follows
-    its province, so under a mapped province it lands next to the province's existing units.
+    The zip sends only these places, so every place in it has a rule.
     """
     out = [BEGIN, "# Do not edit by hand: change population_2026.csv and run the script again.",
            "# Kemendagri code -> the org unit's name on the central node (national dashboard)."]
