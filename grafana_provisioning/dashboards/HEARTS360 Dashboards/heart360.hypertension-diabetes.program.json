@@ -3326,6 +3326,14 @@
                                             "operator": "equals",
                                             "value": "1"
                                           }
+                                        },
+                                        {
+                                          "kind": "ConditionalRenderingVariable",
+                                          "spec": {
+                                            "variable": "selected_level",
+                                            "operator": "matches",
+                                            "value": "^[0-2]$"
+                                          }
                                         }
                                       ]
                                     }
