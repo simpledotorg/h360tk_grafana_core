@@ -27,6 +27,10 @@ ALTER TABLE heart360tk_reporting.indicator_metrics
 CREATE INDEX IF NOT EXISTS idx_indicator_metrics_source_key
     ON heart360tk_reporting.indicator_metrics (source_key);
 
+-- The cascades on the Hypertension tab read indicator_metrics as heart360tk_cached. A fresh
+-- install gets this from 01_heart360_tables.sql (SELECT ON ALL TABLES); an upgraded one needs it here.
+GRANT SELECT ON heart360tk_reporting.indicator_metrics TO heart360tk_cached;
+
 -- Purging one leaf node deletes its indicator_metrics rows by source_key.
 CREATE OR REPLACE FUNCTION heart360tk_reporting.delete_leaf_node_data(
     p_source_keys text[],
