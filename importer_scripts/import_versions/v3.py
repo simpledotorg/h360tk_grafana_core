@@ -145,11 +145,9 @@ class ImportVersion3(ImportVersion2):
         zip's indicators comes from another source and would be added to it.
         One source's parent-only org unit (no numbers of its own, e.g. a
         district) may also hold another source's numbers.  When this zip sends only
-        indicator_metrics values and the unit has no rows in the other reporting
-        tables, any source may share it: every re-import deletes only its own
-        indicator_metrics rows, and a version 1 or 2 source that later sends numbers
-        for the unit is refused by its own check.  This looks at rows, not at
-        loaded_signature, because a purge clears the signatures.
+        indicator_metrics values and the unit has no rows in other reporting tables,
+        any source may share the unit, because each re-import deletes only its own
+        indicator_metrics rows.
         """
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
@@ -159,7 +157,7 @@ class ImportVersion3(ImportVersion2):
             )
 
         # A version 3 source saves a loaded_signature; versions 1 and 2 do not.  A purge
-        # clears it, so it is used only when the unit has rows outside indicator_metrics.
+        # clears it, so the check above reads rows first.
         cur.execute(
             '''
             SELECT m.leaf_node_key,

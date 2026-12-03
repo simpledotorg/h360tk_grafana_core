@@ -81,12 +81,10 @@ class BaseImportVersion:
     def delete_source_data(cls, conn, source_key: str) -> None:
         """Delete the reporting rows an earlier import of ``source_key`` loaded.
 
-        They are found through the source's org unit mapping. A unit this source
-        uses only as a parent may also hold another source's indicator_metrics
-        values, such as a district's population (see _check_central_org_unit_free).
-        Those rows record their source, so only this source's are cleared. No
-        other source has rows on these units in the other reporting tables. The
-        mapping itself is replaced by import_org_units.
+        They are found through the source's org unit mapping. In indicator_metrics,
+        only this source's rows are deleted, because a parent unit may also hold
+        another source's values, such as a district's population. The mapping
+        itself is replaced by import_org_units.
         """
         from import_versions import all_reporting_tables
 
@@ -220,11 +218,10 @@ class BaseImportVersion:
         Their numbers would otherwise be added together on one record.  Parents
         that carry no numbers of their own (a shared region or district) may be shared.
         A unit this source uses only as a parent may also hold other sources'
-        numbers when they are all in indicator_metrics (a district's population):
-        they are never added to this source's numbers, and delete_source_data
-        clears only this source's rows in that table. This looks at the rows on the
-        unit, not at the other sources' versions: the importer stores no version,
-        and a source that later sends other numbers for the unit is refused then.
+        indicator_metrics values, such as a district's population. Those values are
+        never added to this source's numbers, and a re-import clears only this
+        source's rows. The check reads the rows on the unit, because the importer
+        does not store each source's version.
         """
         owner = None
         same_leaf = used_by_this_leaf.get(central_id)
