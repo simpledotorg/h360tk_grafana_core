@@ -81,9 +81,10 @@ class BaseImportVersion:
     def delete_source_data(cls, conn, source_key: str) -> None:
         """Delete the reporting rows an earlier import of ``source_key`` loaded.
 
-        They are found through the source's org unit mapping. Central org units
-        that carry numbers are never shared between sources, so no other source's
-        rows are touched. The mapping itself is replaced by import_org_units.
+        They are found through the source's org unit mapping. In indicator_metrics,
+        only this source's rows are deleted, because a parent unit may also hold
+        another source's values, such as a district's population. The mapping
+        itself is replaced by import_org_units.
         """
         from import_versions import all_reporting_tables
 
@@ -103,11 +104,15 @@ class BaseImportVersion:
                 (all_reporting_tables(),),
             )
             for (table_name,) in cur.fetchall():
+                own_rows = table_name == 'indicator_metrics'
                 cur.execute(
                     sql.SQL(
-                        'DELETE FROM heart360tk_reporting.{} WHERE org_unit_id = ANY(%s)'
-                    ).format(sql.Identifier(table_name)),
-                    (org_unit_ids,),
+                        'DELETE FROM heart360tk_reporting.{} WHERE org_unit_id = ANY(%s){}'
+                    ).format(
+                        sql.Identifier(table_name),
+                        sql.SQL(' AND source_key = %s' if own_rows else ''),
+                    ),
+                    (org_unit_ids, source_key) if own_rows else (org_unit_ids,),
                 )
 
     @classmethod
@@ -212,12 +217,19 @@ class BaseImportVersion:
 
         Their numbers would otherwise be added together on one record.  Parents
         that carry no numbers of their own (a shared region or district) may be shared.
+        A unit this source uses only as a parent may also hold other sources'
+        indicator_metrics values, such as a district's population. Those values are
+        never added to this source's numbers, and a re-import clears only this
+        source's rows. The check reads the rows on the unit, because the importer
+        does not store each source's version.
         """
         owner = None
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
             owner = f'org unit "{same_leaf[1]}" (id {same_leaf[0]}) of this leaf node'
         else:
+            if not carries_data and not self._has_reporting_rows(cur, central_id):
+                return  # only indicator_metrics values on the unit, if any
             cur.execute(
                 '''
                 SELECT leaf_node_key, leaf_org_unit_id
@@ -243,6 +255,28 @@ class BaseImportVersion:
             f'{owner}. Use a different name or id for your org unit "{row["name"]}" '
             f'(id {row["leaf_id"]}) for mapping on central.'
         )
+
+    @staticmethod
+    def _has_reporting_rows(cur, central_id: int) -> bool:
+        """Whether a reporting table other than indicator_metrics has a row for the unit."""
+        from import_versions import all_reporting_tables
+
+        cur.execute(
+            "SELECT table_name FROM information_schema.columns "
+            "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
+            "AND table_name = ANY(%s) AND table_name <> 'indicator_metrics'",
+            (all_reporting_tables(),),
+        )
+        for (table_name,) in cur.fetchall():
+            cur.execute(
+                sql.SQL('SELECT 1 FROM heart360tk_reporting.{} WHERE org_unit_id = %s LIMIT 1').format(
+                    sql.Identifier(table_name)
+                ),
+                (central_id,),
+            )
+            if cur.fetchone():
+                return True
+        return False
 
     def _upsert_org_unit(self, cur, name: str, level: int, parent_id: int | None) -> int:
         """Match or create one central org unit and return its id."""
