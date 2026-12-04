@@ -33,6 +33,31 @@
 # ============================================================================
 
 
+# --- Restricted indicator groups ---------------------------------------------
+# This is a setting, not a leaf node, and applies to import version 3 zips.
+# Each group lists indicators that ONLY the
+# sources in its allowed_sources may send. A zip from any other source that
+# sends one of them (in indicators.csv, or listed in metadata.json
+# includeIndicators) is rejected and nothing from it is imported.
+# Indicators that are in no group can be sent by every source as before.
+# Add as many groups as you need; the group name is only a label.
+restricted_indicator_groups:
+  screening:
+    indicators:
+      - screening.screened
+      - screening.raised_bp
+      - screening.starter_medicine
+    allowed_sources:
+      - screening_indicators
+
+  population:
+    indicators:
+      - population.eligible_18plus
+      - population.htn_prevalence_pct
+    allowed_sources:
+      - eligible_population_and_prevelance
+
+
 # --- Leaf node: leaf_node_1 -------------------------------------------------
 # This leaf sends the full backbone: Level 1 > Level 2 > Level 3 > Level 4.
 # Its units are already named and placed exactly how we want them in the
@@ -73,6 +98,41 @@ leaf_node_3:
     # how you add missing parent levels that a leaf node did not send.
     # Level 4'' and Level 5'' sit under Level 3'' in this leaf, so they follow
     # it automatically into Level 1'' > Level 2'' > Level 3''.
+
+
+# --- Leaf node: kemenkes_screening ------------------------------------------
+# This leaf sends level 1 units named with Kemenkes codes. Each is placed at
+# level 2 under DKI JAKARTA (created if it does not exist yet), so
+# kemenkes_screening and satusahat share one hierarchy: DKI JAKARTA > Kota ...
+kemenkes_screening:
+  mappings:
+    - sourceOrgUnitId: "3171"
+      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3471"
+      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+
+
+# --- Leaf node: satusahat ---------------------------------------------------
+# Same idea as kemenkes_screening: each unit joins the level 2 unit of the
+# same name under DKI JAKARTA.
+satusahat:
+  mappings:
+    - sourceOrgUnitId: "3171"
+      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3401"
+      targetOrgUnitName: "Kulon Progo"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
+    - sourceOrgUnitId: "3471"
+      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitHierarchy:
+        - "DKI JAKARTA"
 
 
 # ============================================================================
@@ -123,5 +183,16 @@ leaf_node_3:
 #   - To join the same unit from two leaves into one central unit, give it the
 #     same name and the same hierarchy in both blocks (their numbers are then
 #     added together).
+#   - Import version 3 only: two version 3 leaves may both put numbers on the
+#     same central unit when they send DIFFERENT indicators for it. Sending
+#     an indicator the unit already has from the other leaf stops the import
+#     with a "Duplicate indicator" error.
+#
+# RESTRICTED INDICATOR GROUPS:
+#   - restricted_indicator_groups is the only top-level name that is not a
+#     source_key. Under it, each group needs:
+#       indicators      -> indicator keys (not case-sensitive).
+#       allowed_sources -> source_keys allowed to send them (exact spelling).
+#   - An indicator may be in only one group.
 #   - Indent with spaces, never tabs. Put names in "double quotes".
 # ============================================================================
