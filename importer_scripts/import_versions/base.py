@@ -46,6 +46,8 @@ class BaseImportVersion:
     def __init__(self) -> None:
         # Problems that do not stop the import, noted on its import_run_log row.
         self.warnings: list[str] = []
+        # Built by _has_reporting_rows on first use.
+        self._reporting_rows_sql: sql.Composable | None = None
 
     @classmethod
     def check_files(cls, names: list[str]) -> str | None:
@@ -217,34 +219,47 @@ class BaseImportVersion:
 
         Their numbers would otherwise be added together on one record.  Parents
         that carry no numbers of their own (a shared region or district) may be shared.
-        A unit this source uses only as a parent may also hold other sources'
-        indicator_metrics values, such as a district's population. Those values are
-        never added to this source's numbers, and a re-import clears only this
-        source's rows. The check reads the rows on the unit, because the importer
-        does not store each source's version.
+
+        indicator_metrics values (population, screening) never conflict with
+        reporting numbers: they are in a different table, and every re-import or
+        purge removes only its own source's rows.  So when the unit has no rows
+        in the other reporting tables, a source with indicator_metrics values on
+        it sends only those, and may share the unit, whether the unit is a
+        district or a facility.  A source with no rows there at all (an EHR
+        facility with no patients yet) still may not.  This source's own rows
+        were deleted before the check, so any rows found belong to other sources.
         """
         owner = None
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
             owner = f'org unit "{same_leaf[1]}" (id {same_leaf[0]}) of this leaf node'
         else:
-            if not carries_data and not self._has_reporting_rows(cur, central_id):
-                return  # only indicator_metrics values on the unit, if any
+            # Other sources on the unit; when this one carries no numbers, only
+            # those that do.  Sources with indicator_metrics values sort last.
             cur.execute(
                 '''
-                SELECT leaf_node_key, leaf_org_unit_id
-                FROM heart360tk_reporting.import_facility_mapping
-                WHERE central_org_unit_id = %s
-                  AND leaf_node_key <> %s
-                  AND (carries_data OR %s)
-                ORDER BY leaf_node_key, leaf_org_unit_id
-                LIMIT 1
+                SELECT m.leaf_node_key, m.leaf_org_unit_id,
+                       EXISTS (
+                           SELECT 1 FROM heart360tk_reporting.indicator_metrics im
+                           WHERE im.source_key = m.leaf_node_key
+                             AND im.org_unit_id = m.central_org_unit_id
+                       )
+                FROM heart360tk_reporting.import_facility_mapping m
+                WHERE m.central_org_unit_id = %s
+                  AND m.leaf_node_key <> %s
+                  AND (m.carries_data OR %s)
+                ORDER BY 3, 1, 2
                 ''',
                 (central_id, source_key, carries_data),
             )
-            other = cur.fetchone()
-            if other is not None:
-                owner = f'{other[0]} (its org unit id {other[1]})'
+            others = cur.fetchall()
+            # Read the unit's rows only when it is shared: most units are not.
+            if others and not self._has_reporting_rows(cur, central_id):
+                if not carries_data:
+                    return
+                others = [other for other in others if not other[2]]
+            if others:
+                owner = f'{others[0][0]} (its org unit id {others[0][1]})'
 
         if owner is None:
             return
@@ -256,27 +271,32 @@ class BaseImportVersion:
             f'(id {row["leaf_id"]}) for mapping on central.'
         )
 
-    @staticmethod
-    def _has_reporting_rows(cur, central_id: int) -> bool:
-        """Whether a reporting table other than indicator_metrics has a row for the unit."""
-        from import_versions import all_reporting_tables
+    def _has_reporting_rows(self, cur, central_id: int) -> bool:
+        """Whether a reporting table other than indicator_metrics has a row for the unit.
 
-        cur.execute(
-            "SELECT table_name FROM information_schema.columns "
-            "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
-            "AND table_name = ANY(%s) AND table_name <> 'indicator_metrics'",
-            (all_reporting_tables(),),
-        )
-        for (table_name,) in cur.fetchall():
+        One query per call; it is built once per zip.
+        """
+        if self._reporting_rows_sql is None:
+            from import_versions import all_reporting_tables
+
             cur.execute(
-                sql.SQL('SELECT 1 FROM heart360tk_reporting.{} WHERE org_unit_id = %s LIMIT 1').format(
-                    sql.Identifier(table_name)
-                ),
-                (central_id,),
+                "SELECT table_name FROM information_schema.columns "
+                "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
+                "AND table_name = ANY(%s) AND table_name <> 'indicator_metrics' "
+                "ORDER BY table_name",
+                (all_reporting_tables(),),
             )
-            if cur.fetchone():
-                return True
-        return False
+            tables = [table_name for (table_name,) in cur.fetchall()]
+            self._reporting_rows_sql = sql.SQL('SELECT {}').format(
+                sql.SQL(' OR ').join(
+                    sql.SQL(
+                        'EXISTS (SELECT 1 FROM heart360tk_reporting.{} WHERE org_unit_id = %(id)s)'
+                    ).format(sql.Identifier(table_name))
+                    for table_name in tables
+                ) if tables else sql.SQL('false')
+            )
+        cur.execute(self._reporting_rows_sql, {'id': central_id})
+        return cur.fetchone()[0]
 
     def _upsert_org_unit(self, cur, name: str, level: int, parent_id: int | None) -> int:
         """Match or create one central org unit and return its id."""

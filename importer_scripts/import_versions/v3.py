@@ -29,7 +29,9 @@ class ImportVersion3(ImportVersion2):
         only be listed in includeIndicators by that group's allowed_sources
         (any key in indicators.csv must be listed, so this covers the file);
       * two version 3 sources may map onto the same central org unit, but not
-        send the same indicator for it — see _check_central_org_unit_free.
+        send the same indicator for it, and a zip sending only indicator_metrics
+        values may share an EHR (version 1/2) facility — see
+        _check_central_org_unit_free.
     """
 
     INDICATORS_FILE = INDICATORS_FILE
@@ -137,17 +139,17 @@ class ImportVersion3(ImportVersion2):
         carries_data: bool,
         used_by_this_leaf: dict[int, tuple[int, str, bool]],
     ) -> None:
-        """Version 2's check, except that version 3 sources may share an org unit
-        as long as they do not send the same indicator for it.
+        """Version 2's check, except that a version 3 source may share an org unit
+        as long as no indicator is sent twice for it.
 
         Runs after delete_previous_data, so this source's own earlier values
         are gone: any value already stored on the org unit for one of this
         zip's indicators comes from another source and would be added to it.
-        One source's parent-only org unit (no numbers of its own, e.g. a
-        district) may also hold another source's numbers.  When this zip sends only
-        indicator_metrics values and the unit has no rows in other reporting tables,
-        any source may share the unit, because each re-import deletes only its own
-        indicator_metrics rows.
+        A zip that sends only indicator_metrics values (population, screening)
+        may share a unit with any source, an EHR facility included: its values
+        never mix with reporting numbers, and each re-import or purge deletes
+        only its own indicator_metrics rows.  A zip that also sends reporting
+        columns may share only with version 3 sources, which list theirs.
         """
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
@@ -157,7 +159,7 @@ class ImportVersion3(ImportVersion2):
             )
 
         # A version 3 source saves a loaded_signature; versions 1 and 2 do not.  A purge
-        # clears it, so the check above reads rows first.
+        # clears it; version 2's check then decides by the rows on the unit.
         cur.execute(
             '''
             SELECT m.leaf_node_key,
@@ -177,8 +179,9 @@ class ImportVersion3(ImportVersion2):
         others = cur.fetchall()
         if not others:
             return
-        indicators_only = not self._own_columns and not self._has_reporting_rows(cur, central_id)
-        if not indicators_only and not all(is_v3 for _, _, is_v3 in others):
+        if self._own_columns and not all(is_v3 for _, _, is_v3 in others):
+            # Version 1 and 2 sources do not list their columns, so any of this
+            # zip's reporting columns could be added to theirs.
             super()._check_central_org_unit_free(
                 cur, source_key, row, central_id, carries_data, used_by_this_leaf
             )
