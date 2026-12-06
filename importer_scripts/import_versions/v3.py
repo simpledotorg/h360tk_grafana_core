@@ -31,7 +31,9 @@ class ImportVersion3(ImportVersion2):
       * two version 3 sources may map onto the same central org unit, but not
         send the same indicator for it, and a zip sending only indicator_metrics
         values may share an EHR (version 1/2) facility — see
-        _check_central_org_unit_free.
+        _check_central_org_unit_free;
+      * within one branch of the hierarchy an indicator_metrics key has values
+        at one level only — see _check_indicator_levels.
     """
 
     INDICATORS_FILE = INDICATORS_FILE
@@ -86,6 +88,69 @@ class ImportVersion3(ImportVersion2):
             else:
                 self._own_columns.setdefault(table, set()).add(column)
         super().import_zip(conn, extract_dir, metadata, mapping_rules=mapping_rules)
+        # After the values are written, in the same transaction: a conflict rolls them back.
+        self._check_indicator_levels(conn, metadata.get('source_key', ''))
+
+    def _check_indicator_levels(self, conn, source_key: str) -> None:
+        """Refuse an indicator_metrics key with values at two levels of one branch.
+
+        Roll-ups add an org unit's own value to its descendants' values, so a
+        district value plus its facilities' values would count twice.  Each org
+        unit with a value for one of this zip's keys is walked up to the top;
+        an ancestor with a value for the same key is a conflict when this
+        source sent either value.  Keys match exactly, as the dashboards read them.
+        """
+        if not self._own_metric_keys:
+            return
+        with conn.cursor() as cur:
+            cur.execute(
+                '''
+                WITH RECURSIVE val AS (
+                    -- One source per key and org unit: _check_central_org_unit_free.
+                    SELECT indicator_key, org_unit_id, min(source_key) AS source_key
+                    FROM heart360tk_reporting.indicator_metrics
+                    WHERE indicator_key = ANY(%(keys)s)
+                    GROUP BY 1, 2
+                ), up AS (
+                    SELECT val.*, org_unit_id AS ancestor_id FROM val
+                    UNION
+                    SELECT up.indicator_key, up.org_unit_id, up.source_key, ou.parent_id
+                    FROM up JOIN heart360tk_schema.org_units ou ON ou.id = up.ancestor_id
+                )
+                SELECT up.indicator_key, low.name, low.level, up.source_key,
+                       high.name, high.level, above.source_key
+                FROM up
+                JOIN val above ON above.indicator_key = up.indicator_key
+                              AND above.org_unit_id = up.ancestor_id
+                JOIN heart360tk_schema.org_units low ON low.id = up.org_unit_id
+                JOIN heart360tk_schema.org_units high ON high.id = up.ancestor_id
+                WHERE up.ancestor_id <> up.org_unit_id
+                  AND %(source_key)s IN (up.source_key, above.source_key)
+                LIMIT 1
+                ''',
+                {'keys': [self._listed[key] for key in self._own_metric_keys], 'source_key': source_key},
+            )
+            conflict = cur.fetchone()
+        if conflict:
+            key, low, low_level, low_source, high, high_level, high_source = conflict
+            if low_source == high_source:
+                raise ValueError(
+                    f'Indicator {key} is sent at level {high_level} ("{high}") and level '
+                    f'{low_level} ("{low}") in the same hierarchy. Send it at one level only.'
+                )
+            if low_source == source_key:
+                name, level, other_name, other_level, other_source = (
+                    low, low_level, high, high_level, high_source
+                )
+            else:
+                name, level, other_name, other_level, other_source = (
+                    high, high_level, low, low_level, low_source
+                )
+            raise ValueError(
+                f'Indicator {key} already exists at level {other_level} ("{other_name}", from '
+                f'{other_source}), so it cannot be sent at level {level} ("{name}") in the '
+                f'same hierarchy.'
+            )
 
     def _get_table_columns(self, conn, table_name: str) -> list[str]:
         # Asked for by delete_previous_data, both import_zip levels and every
