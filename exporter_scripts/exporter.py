@@ -148,11 +148,15 @@ def validate_config():
 _INDICATOR_KEY_COLUMNS = frozenset({'ref_month', 'org_unit_id', 'indicator_key', 'value'})
 
 # Registry of all indicator keys this exporter can produce.
-# Sourced from v2 import spec section 6 (22 base keys). Add new keys here as
+# Sourced from v2 import spec section 6 (22 base keys), plus the two keys the
+# central Treatment cascade reads (24 in total). Add new keys here as
 # the reporting schema grows — they will automatically appear in includeIndicators.
 INDICATOR_REGISTRY: frozenset[str] = frozenset({
-    # Hypertension (8)
+    # Hypertension (10)
     'patients_registered.nb_new_patients',
+    # The central Treatment cascade reads these two (registered, under care).
+    'patients_registered.cumulative_number_of_patients',
+    'patients_category.nb_patients_under_care',
     'patients_under_care.nb_patients_under_care',
     'patients_category.total_number_of_patients',
     'patients_category.nb_patients_lost_to_follow_up',
