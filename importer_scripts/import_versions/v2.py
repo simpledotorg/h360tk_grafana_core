@@ -222,7 +222,8 @@ class ImportVersion2(ImportVersion1):
                 ref_month, org_unit_id, key, value = (
                     (row.get(column) or '').strip() for column in self.INDICATOR_COLUMNS
                 )
-                if not org_unit_id or (not value and not self.KEEP_EMPTY_VALUES):
+                if (not org_unit_id or (not value and not self.KEEP_EMPTY_VALUES)
+                        or key.lower() in self.ignored_keys):
                     skipped += 1
                     continue
                 try:
@@ -277,6 +278,8 @@ class ImportVersion2(ImportVersion1):
         )
         return tables
 
+    # Indicator keys whose rows are skipped (version 3: restricted indicators).
+    ignored_keys: frozenset[str] = frozenset()
     # Version 2 imports a row with no value as nothing.
     KEEP_EMPTY_VALUES = False
 

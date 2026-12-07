@@ -26,8 +26,9 @@ class ImportVersion3(ImportVersion2):
       * the zip is re-imported only when indicators.csv, orgunit.csv,
         includeIndicators or its mapping.yaml rules changed (see importer.py);
       * an indicator in one of mapping.yaml's restricted_indicator_groups may
-        only be listed in includeIndicators by that group's allowed_sources
-        (any key in indicators.csv must be listed, so this covers the file);
+        only be sent by that group's allowed_sources; from any other source it
+        is left out (its rows in indicators.csv are skipped), the rest of the
+        zip imports, and a warning names what was dropped;
       * two version 3 sources may map onto the same central org unit, but not
         send the same indicator for it, and a zip sending only indicator_metrics
         values may share an EHR (version 1/2) facility — see
@@ -48,6 +49,7 @@ class ImportVersion3(ImportVersion2):
     def __init__(self) -> None:
         super().__init__()
         self._listed: dict[str, str] = {}
+        self._dropped: set[str] = set()
         self._resolved_table: str | None = None
         self._restrictions = IndicatorRestrictions()
         self._catalog: tuple[dict, dict] = ({}, {})
@@ -71,13 +73,9 @@ class ImportVersion3(ImportVersion2):
         metadata: dict,
         mapping_rules: list[MappingRule] | None = None,
     ) -> None:
-        self._listed = self._listed_indicators(metadata)
         table_columns = {t: self._get_table_columns(conn, t) for t in self.REPORTING_TABLES}
         self._catalog = self._indicator_catalog(table_columns)
-        # includeIndicators alone: a key in indicators.csv that is not listed
-        # rejects the zip anyway, so the file need not be read for this.
-        self._own_indicators = self._canonical_indicators(self._listed)
-        self._check_restricted_indicators(metadata.get('source_key', ''))
+        self._drop_restricted_indicators(metadata)
         catalog, shared = self._catalog
         self._own_columns, self._own_metric_keys = {}, set()
         for key in self._listed:
@@ -88,6 +86,9 @@ class ImportVersion3(ImportVersion2):
             else:
                 self._own_columns.setdefault(table, set()).add(column)
         super().import_zip(conn, extract_dir, metadata, mapping_rules=mapping_rules)
+        if self._dropped and not self._listed:
+            # The warning about dropped indicators already says nothing was imported.
+            self.warnings = [w for w in self.warnings if not w.startswith('No indicator data')]
         # After the values are written, in the same transaction: a conflict rolls them back.
         self._check_indicator_levels(conn, metadata.get('source_key', ''))
 
@@ -181,19 +182,36 @@ class ImportVersion3(ImportVersion2):
     def _canonical_indicators(self, keys) -> frozenset[str]:
         return frozenset(map(self._canonical_indicator, keys))
 
-    def _check_restricted_indicators(self, source_key: str) -> None:
-        """Reject the zip when it sends an indicator its source is not allowed to."""
+    def _drop_restricted_indicators(self, metadata: dict) -> None:
+        """Leave out the restricted indicators this source may not send.
+
+        The rest of the zip imports; the dropped ones are named in a warning.
+        """
+        source_key = metadata.get('source_key', '')
         forbidden = {
-            self._canonical_indicator(key): group
-            for key, group in self._restrictions.forbidden_for(source_key).items()
+            self._canonical_indicator(key)
+            for key in self._restrictions.forbidden_for(source_key)
         }
-        refused = sorted(self._own_indicators & forbidden.keys())
-        if not refused:
-            return
-        raise ValueError(
-            f'source_key {source_key!r} is not allowed to send {len(refused)} '
-            f'restricted indicator(s): {", ".join(refused)}'
-        )
+        self._dropped = {
+            key for key in self._listed_indicators(metadata)
+            if self._canonical_indicator(key) in forbidden
+        }
+        self.ignored_keys = frozenset(self._dropped)
+        self._listed = self._listed_indicators(metadata)
+        # includeIndicators alone: a key in indicators.csv that is not listed
+        # rejects the zip anyway, so the file need not be read for this.
+        self._own_indicators = self._canonical_indicators(self._listed)
+        if self._dropped:
+            head = (
+                f'Source {source_key!r} contains {len(self._dropped)} restricted indicator(s) '
+                f'it is not allowed to send. They were dropped'
+            )
+            self.warnings.append(
+                f'{head} and the other indicators were imported: {", ".join(sorted(self._dropped))}'
+                if self._listed else
+                f'{head}. The zip has no other indicators, so no indicator data was imported: '
+                f'{", ".join(sorted(self._dropped))}'
+            )
 
     def _check_central_org_unit_free(
         self,
@@ -336,8 +354,7 @@ class ImportVersion3(ImportVersion2):
                     (org_unit_ids,),
                 )
 
-    @staticmethod
-    def _listed_indicators(metadata: dict) -> dict[str, str]:
+    def _listed_indicators(self, metadata: dict) -> dict[str, str]:
         listed = metadata.get('includeIndicators')
         if not isinstance(listed, list) or not all(
             isinstance(key, str) and key.strip() for key in listed
@@ -345,7 +362,8 @@ class ImportVersion3(ImportVersion2):
             raise ValueError(
                 'metadata.json must have includeIndicators, a list of indicator keys'
             )
-        return {key.strip().lower(): key.strip() for key in listed}
+        keys = {key.strip().lower(): key.strip() for key in listed}
+        return {k: v for k, v in keys.items() if k not in self._dropped}
 
     def _indicator_catalog(self, table_columns):
         # indicator_metrics' own columns are not indicators.

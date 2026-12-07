@@ -38,7 +38,8 @@
 # Each group lists indicators that ONLY the
 # sources in its allowed_sources may send. A zip from any other source that
 # sends one of them (in indicators.csv, or listed in metadata.json
-# includeIndicators) is rejected and nothing from it is imported.
+# includeIndicators) still imports: those indicators are left out, everything
+# else in the zip loads, and a warning names what was dropped.
 # Indicators that are in no group can be sent by every source as before.
 # Add as many groups as you need; the group name is only a label.
 restricted_indicator_groups:
