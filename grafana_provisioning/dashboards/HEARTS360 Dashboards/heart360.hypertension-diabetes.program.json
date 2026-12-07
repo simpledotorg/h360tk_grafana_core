@@ -1049,7 +1049,7 @@
                     ],
                     "name": "Facilities",
                     "pagination": {
-                      "defaultPageSize": 10,
+                      "defaultPageSize": 20,
                       "enabled": true,
                       "mode": "client"
                     },
@@ -2724,7 +2724,7 @@
                     ],
                     "name": "Facilities",
                     "pagination": {
-                      "defaultPageSize": 10,
+                      "defaultPageSize": 20,
                       "enabled": true,
                       "mode": "client"
                     },
@@ -5129,7 +5129,7 @@
             "text": "1788220800000",
             "value": "1788220800000"
           },
-          "definition": "SELECT MAX(ref_month) AS __value FROM heart360_patients_category WHERE $__timeFilter(ref_month)",
+          "definition": "-- Latest month of EHR data; with no EHR data in the range, the latest month of indicator_metrics\n-- (screening, population), so those panels still work.\nSELECT COALESCE(\n  (SELECT MAX(ref_month) FROM heart360_patients_category WHERE $__timeFilter(ref_month)),\n  (SELECT MAX(ref_month) FROM heart360tk_reporting.indicator_metrics WHERE $__timeFilter(ref_month))\n) AS __value",
           "hide": "hideVariable",
           "includeAll": false,
           "multi": false,
@@ -5145,7 +5145,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT MAX(ref_month) AS __value FROM heart360_patients_category WHERE $__timeFilter(ref_month)",
+              "rawSql": "-- Latest month of EHR data; with no EHR data in the range, the latest month of indicator_metrics\n-- (screening, population), so those panels still work.\nSELECT COALESCE(\n  (SELECT MAX(ref_month) FROM heart360_patients_category WHERE $__timeFilter(ref_month)),\n  (SELECT MAX(ref_month) FROM heart360tk_reporting.indicator_metrics WHERE $__timeFilter(ref_month))\n) AS __value",
               "refId": "tempvar",
               "sql": {
                 "columns": [
