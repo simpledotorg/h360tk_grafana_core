@@ -1,6 +1,9 @@
 import csv
+import hashlib
+import json
 import logging
 import os
+import zipfile
 from datetime import datetime, timezone
 from typing import NamedTuple
 
@@ -32,10 +35,19 @@ class ResolvedOrgUnit(NamedTuple):
 class BaseImportVersion:
     REPORTING_TABLES: list[str] = []
     SKIP_FILES = frozenset({'metadata.json', 'orgunit.csv'})
+    # True lets a zip that has not changed skip the truncate and reimport.
+    SKIP_REIMPORT_IF_UNCHANGED = False
+    # Files the importer reads, which go into the hash; other files in the zip are ignored.
+    HASHED_FILES: tuple[str, ...] = ()
+    # metadata.json keys that change what gets imported, so they go into the hash.
+    # The rest of metadata.json (export time, counts) changes on every export.
+    HASHED_METADATA_KEYS: tuple[str, ...] = ()
 
     def __init__(self) -> None:
         # Problems that do not stop the import, noted on its import_run_log row.
         self.warnings: list[str] = []
+        # Built by _has_reporting_rows on first use.
+        self._reporting_rows_sql: sql.Composable | None = None
 
     @classmethod
     def check_files(cls, names: list[str]) -> str | None:
@@ -44,6 +56,66 @@ class BaseImportVersion:
         Runs during validation, before any data is touched.
         """
         return None
+
+    @classmethod
+    def content_hash(cls, zip_path: str) -> str | None:
+        """SHA-256 of what the zip would import, or None when this version must
+        always reimport: the HASHED_FILES plus the HASHED_METADATA_KEYS."""
+        if not cls.SKIP_REIMPORT_IF_UNCHANGED:
+            return None
+        with zipfile.ZipFile(zip_path) as zf:
+            metadata = json.loads(zf.read('metadata.json'))
+            digest = hashlib.sha256(
+                json.dumps({key: metadata.get(key) for key in cls.HASHED_METADATA_KEYS}).encode()
+            )
+            names = {name.lower(): name for name in zf.namelist()}
+            for wanted in cls.HASHED_FILES:
+                # A fixed-length digest per file keeps file names and contents from blurring together.
+                file_digest = hashlib.sha256()
+                if wanted in names:
+                    with zf.open(names[wanted]) as f:
+                        while chunk := f.read(1024 * 1024):
+                            file_digest.update(chunk)
+                digest.update(f'{len(wanted)}:{wanted}:'.encode() + file_digest.digest())
+        return digest.hexdigest()
+
+    @classmethod
+    def delete_source_data(cls, conn, source_key: str) -> None:
+        """Delete the reporting rows an earlier import of ``source_key`` loaded.
+
+        They are found through the source's org unit mapping. In indicator_metrics,
+        only this source's rows are deleted, because a parent unit may also hold
+        another source's values, such as a district's population. The mapping
+        itself is replaced by import_org_units.
+        """
+        from import_versions import all_reporting_tables
+
+        with conn.cursor() as cur:
+            cur.execute(
+                'SELECT DISTINCT central_org_unit_id '
+                'FROM heart360tk_reporting.import_facility_mapping WHERE leaf_node_key = %s',
+                (source_key,),
+            )
+            org_unit_ids = [row[0] for row in cur.fetchall()]
+            if not org_unit_ids:
+                return
+            cur.execute(
+                "SELECT table_name FROM information_schema.columns "
+                "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
+                "AND table_name = ANY(%s)",
+                (all_reporting_tables(),),
+            )
+            for (table_name,) in cur.fetchall():
+                own_rows = table_name == 'indicator_metrics'
+                cur.execute(
+                    sql.SQL(
+                        'DELETE FROM heart360tk_reporting.{} WHERE org_unit_id = ANY(%s){}'
+                    ).format(
+                        sql.Identifier(table_name),
+                        sql.SQL(' AND source_key = %s' if own_rows else ''),
+                    ),
+                    (org_unit_ids, source_key) if own_rows else (org_unit_ids,),
+                )
 
     @classmethod
     def truncate_reporting_tables(cls, conn) -> None:
@@ -147,27 +219,47 @@ class BaseImportVersion:
 
         Their numbers would otherwise be added together on one record.  Parents
         that carry no numbers of their own (a shared region or district) may be shared.
+
+        indicator_metrics values (population, screening) never conflict with
+        reporting numbers: they are in a different table, and every re-import or
+        purge removes only its own source's rows.  So when the unit has no rows
+        in the other reporting tables, a source with indicator_metrics values on
+        it sends only those, and may share the unit, whether the unit is a
+        district or a facility.  A source with no rows there at all (an EHR
+        facility with no patients yet) still may not.  This source's own rows
+        were deleted before the check, so any rows found belong to other sources.
         """
         owner = None
         same_leaf = used_by_this_leaf.get(central_id)
         if same_leaf is not None and (carries_data or same_leaf[2]):
             owner = f'org unit "{same_leaf[1]}" (id {same_leaf[0]}) of this leaf node'
         else:
+            # Other sources on the unit; when this one carries no numbers, only
+            # those that do.  Sources with indicator_metrics values sort last.
             cur.execute(
                 '''
-                SELECT leaf_node_key, leaf_org_unit_id
-                FROM heart360tk_reporting.import_facility_mapping
-                WHERE central_org_unit_id = %s
-                  AND leaf_node_key <> %s
-                  AND (carries_data OR %s)
-                ORDER BY leaf_node_key, leaf_org_unit_id
-                LIMIT 1
+                SELECT m.leaf_node_key, m.leaf_org_unit_id,
+                       EXISTS (
+                           SELECT 1 FROM heart360tk_reporting.indicator_metrics im
+                           WHERE im.source_key = m.leaf_node_key
+                             AND im.org_unit_id = m.central_org_unit_id
+                       )
+                FROM heart360tk_reporting.import_facility_mapping m
+                WHERE m.central_org_unit_id = %s
+                  AND m.leaf_node_key <> %s
+                  AND (m.carries_data OR %s)
+                ORDER BY 3, 1, 2
                 ''',
                 (central_id, source_key, carries_data),
             )
-            other = cur.fetchone()
-            if other is not None:
-                owner = f'{other[0]} (its org unit id {other[1]})'
+            others = cur.fetchall()
+            # Read the unit's rows only when it is shared: most units are not.
+            if others and not self._has_reporting_rows(cur, central_id):
+                if not carries_data:
+                    return
+                others = [other for other in others if not other[2]]
+            if others:
+                owner = f'{others[0][0]} (its org unit id {others[0][1]})'
 
         if owner is None:
             return
@@ -178,6 +270,33 @@ class BaseImportVersion:
             f'{owner}. Use a different name or id for your org unit "{row["name"]}" '
             f'(id {row["leaf_id"]}) for mapping on central.'
         )
+
+    def _has_reporting_rows(self, cur, central_id: int) -> bool:
+        """Whether a reporting table other than indicator_metrics has a row for the unit.
+
+        One query per call; it is built once per zip.
+        """
+        if self._reporting_rows_sql is None:
+            from import_versions import all_reporting_tables
+
+            cur.execute(
+                "SELECT table_name FROM information_schema.columns "
+                "WHERE table_schema = 'heart360tk_reporting' AND column_name = 'org_unit_id' "
+                "AND table_name = ANY(%s) AND table_name <> 'indicator_metrics' "
+                "ORDER BY table_name",
+                (all_reporting_tables(),),
+            )
+            tables = [table_name for (table_name,) in cur.fetchall()]
+            self._reporting_rows_sql = sql.SQL('SELECT {}').format(
+                sql.SQL(' OR ').join(
+                    sql.SQL(
+                        'EXISTS (SELECT 1 FROM heart360tk_reporting.{} WHERE org_unit_id = %(id)s)'
+                    ).format(sql.Identifier(table_name))
+                    for table_name in tables
+                ) if tables else sql.SQL('false')
+            )
+        cur.execute(self._reporting_rows_sql, {'id': central_id})
+        return cur.fetchone()[0]
 
     def _upsert_org_unit(self, cur, name: str, level: int, parent_id: int | None) -> int:
         """Match or create one central org unit and return its id."""

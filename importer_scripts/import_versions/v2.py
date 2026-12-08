@@ -222,7 +222,8 @@ class ImportVersion2(ImportVersion1):
                 ref_month, org_unit_id, key, value = (
                     (row.get(column) or '').strip() for column in self.INDICATOR_COLUMNS
                 )
-                if not org_unit_id or not value:
+                if (not org_unit_id or (not value and not self.KEEP_EMPTY_VALUES)
+                        or key.lower() in self.ignored_keys):
                     skipped += 1
                     continue
                 try:
@@ -231,7 +232,13 @@ class ImportVersion2(ImportVersion1):
                         self._parse_month(ref_month),
                         self._parse_org_unit(org_unit_id, org_ids),
                     )
-                    count = self._parse_value(value)
+                    if value:
+                        count = self._parse_value(value)
+                    elif self._keeps_empty_value(table):
+                        count = None
+                    else:
+                        skipped += 1
+                        continue
                 except ValueError as e:
                     problems[str(e)].append(line_no)
                     continue
@@ -251,7 +258,8 @@ class ImportVersion2(ImportVersion1):
                     lines.append(line_no)
                     continue
                 tables[table][cell][column] = count
-                imported += 1
+                if count is not None:
+                    imported += 1
 
         if problems:
             raise ValueError(self._describe_problems(filename, problems))
@@ -269,6 +277,15 @@ class ImportVersion2(ImportVersion1):
             skipped,
         )
         return tables
+
+    # Indicator keys whose rows are skipped (version 3: restricted indicators).
+    ignored_keys: frozenset[str] = frozenset()
+    # Version 2 imports a row with no value as nothing.
+    KEEP_EMPTY_VALUES = False
+
+    def _keeps_empty_value(self, table: str) -> bool:
+        """Whether an empty value in ``table`` is kept as a NULL cell."""
+        return self.KEEP_EMPTY_VALUES
 
     @staticmethod
     def _parse_month(raw: str) -> date:
