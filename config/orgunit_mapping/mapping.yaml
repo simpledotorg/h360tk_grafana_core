@@ -53,10 +53,10 @@ restricted_indicator_groups:
 
   population:
     indicators:
-      - population.eligible_18plus
+      - population.eligible_for_screening
       - population.htn_prevalence_pct
     allowed_sources:
-      - eligible_population_and_prevelance
+      - eligible_population_and_prevalence
 
 
 # --- Leaf node: leaf_node_1 -------------------------------------------------
