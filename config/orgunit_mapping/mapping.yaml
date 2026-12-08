@@ -102,38 +102,39 @@ leaf_node_3:
 
 
 # --- Leaf node: screening_indicators ------------------------------------------
-# This leaf sends level 1 units named with Kemenkes codes. Each is placed at
-# level 2 under DKI JAKARTA (created if it does not exist yet), so
-# screening_indicators and eligible_population_and_prevalence share one hierarchy: DKI JAKARTA > Kota ...
+# This leaf sends level 1 units identified by the country's own national org
+# unit codes. Each is placed at level 2 under Region 1 (created if it does not
+# exist yet), so screening_indicators and eligible_population_and_prevalence
+# share one hierarchy: Region 1 > District ...
 screening_indicators:
   mappings:
     - sourceOrgUnitId: "3171"
-      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitName: "District 1"
       targetOrgUnitHierarchy:
-        - "DKI JAKARTA"
+        - "Region 1"
     - sourceOrgUnitId: "3471"
-      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitName: "District 2"
       targetOrgUnitHierarchy:
-        - "DKI JAKARTA"
+        - "Region 1"
 
 
 # --- Leaf node: eligible_population_and_prevalence ---------------------------------------------------
 # Same idea as screening_indicators: each unit joins the level 2 unit of the
-# same name under DKI JAKARTA.
+# same name under Region 1.
 eligible_population_and_prevalence:
   mappings:
     - sourceOrgUnitId: "3171"
-      targetOrgUnitName: "Kota Jakarta Pusat"
+      targetOrgUnitName: "District 1"
       targetOrgUnitHierarchy:
-        - "DKI JAKARTA"
+        - "Region 1"
     - sourceOrgUnitId: "3401"
-      targetOrgUnitName: "Kulon Progo"
+      targetOrgUnitName: "District 3"
       targetOrgUnitHierarchy:
-        - "DKI JAKARTA"
+        - "Region 1"
     - sourceOrgUnitId: "3471"
-      targetOrgUnitName: "Kota Yogyakarta"
+      targetOrgUnitName: "District 2"
       targetOrgUnitHierarchy:
-        - "DKI JAKARTA"
+        - "Region 1"
 
 
 # ============================================================================

@@ -1,5 +1,7 @@
 # Branding Guide: Change the Logo, Icon and Title
 
+> This guide is also on the HEARTS360 Toolkit documentation site: [Change the logo, browser icon and title](https://hearts360.org/toolkit/docs/admin/branding/).
+
 You can give the dashboard your own look in three ways:
 
 | What | Where you see it | File to add |
