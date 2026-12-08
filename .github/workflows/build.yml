@@ -7,7 +7,32 @@ on:
       - "*"
 
 jobs:
+  # Skip the build when this branch has already been released.
+  # A branch is "released" once a git tag named after it (e.g. 0.8.0 or
+  # v0.8.0) exists, so later commits can never overwrite the release image.
+  released-check:
+    runs-on: ubuntu-latest
+    outputs:
+      frozen: ${{ steps.check.outputs.frozen }}
+    steps:
+      - name: Check for a release tag matching this branch
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${BRANCH}"  >/dev/null 2>&1 \
+          || gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/v${BRANCH}" >/dev/null 2>&1; then
+            echo "Release tag for '${BRANCH}' exists - branch is frozen, skipping build."
+            echo "frozen=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release tag for '${BRANCH}' - building."
+            echo "frozen=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: released-check
+    if: needs.released-check.outputs.frozen == 'false'
     runs-on: ubuntu-latest
 
     steps:
