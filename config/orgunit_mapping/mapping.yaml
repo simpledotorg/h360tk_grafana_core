@@ -101,11 +101,11 @@ leaf_node_3:
     # it automatically into Level 1'' > Level 2'' > Level 3''.
 
 
-# --- Leaf node: kemenkes_screening ------------------------------------------
+# --- Leaf node: screening_indicators ------------------------------------------
 # This leaf sends level 1 units named with Kemenkes codes. Each is placed at
 # level 2 under DKI JAKARTA (created if it does not exist yet), so
-# kemenkes_screening and satusahat share one hierarchy: DKI JAKARTA > Kota ...
-kemenkes_screening:
+# screening_indicators and eligible_population_and_prevalence share one hierarchy: DKI JAKARTA > Kota ...
+screening_indicators:
   mappings:
     - sourceOrgUnitId: "3171"
       targetOrgUnitName: "Kota Jakarta Pusat"
@@ -117,10 +117,10 @@ kemenkes_screening:
         - "DKI JAKARTA"
 
 
-# --- Leaf node: satusahat ---------------------------------------------------
-# Same idea as kemenkes_screening: each unit joins the level 2 unit of the
+# --- Leaf node: eligible_population_and_prevalence ---------------------------------------------------
+# Same idea as screening_indicators: each unit joins the level 2 unit of the
 # same name under DKI JAKARTA.
-satusahat:
+eligible_population_and_prevalence:
   mappings:
     - sourceOrgUnitId: "3171"
       targetOrgUnitName: "Kota Jakarta Pusat"
