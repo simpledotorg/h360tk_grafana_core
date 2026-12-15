@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import zipfile
+from collections import Counter
 from datetime import datetime, timezone
 from typing import NamedTuple
 
@@ -46,6 +47,8 @@ class BaseImportVersion:
     def __init__(self) -> None:
         # Problems that do not stop the import, noted on its import_run_log row.
         self.warnings: list[str] = []
+        # False (can_create_org_units: no): org units are only found by name, never created.
+        self.can_create_org_units = True
         # Built by _has_reporting_rows on first use.
         self._reporting_rows_sql: sql.Composable | None = None
 
@@ -527,12 +530,23 @@ class BaseImportVersion:
         record that rule names instead of being resolved against its leaf node's
         hierarchy.  Without a match — or without any rules — it imports exactly
         as it did before mapping existed.
+
+        When can_create_org_units is False nothing is created: each org unit is
+        found by its name alone, whatever its level or parent in either tree;
+        mapping_rules are ignored.  Org unit names are unique in the central
+        node.  An org unit whose name is not there is skipped and gets no
+        import_facility_mapping row, so its data is not loaded.  Skipping is
+        normal (a population file lists far more org units than the central node
+        has), so it is only counted; a warning is raised only when none of the
+        org units with data is found, so no data is imported.
         """
         csv_path = os.path.join(extract_dir, 'orgunit.csv')
         if not os.path.isfile(csv_path):
             raise FileNotFoundError('orgunit.csv not found in zip')
 
         org_rows = self._read_orgunit_rows(csv_path)
+        if not self.can_create_org_units:
+            self._check_names_unique(org_rows)
         mapping_rules = mapping_rules or []
         resolved: dict[int, ResolvedOrgUnit] = {}
         # A unit with no children still counts, so a facility with no patients
@@ -540,6 +554,8 @@ class BaseImportVersion:
         parent_ids = {row['leaf_parent_id'] for row in org_rows}
         data_ids = self._org_unit_ids_with_data(extract_dir)
         used_by_this_leaf: dict[int, tuple[int, str, bool]] = {}
+        # Org units of a no-create source whose name is not in the central node.
+        missing = 0
 
         with conn.cursor() as cur:
             cur.execute(
@@ -550,16 +566,27 @@ class BaseImportVersion:
                 (source_key,),
             )
 
+            by_name = (
+                None if self.can_create_org_units
+                else self._central_org_units_by_name(cur, {row['name'] for row in org_rows})
+            )
+
             for row in org_rows:
                 leaf_id, name, level = row['leaf_id'], row['name'], row['level']
-                parent = self._resolve_parent(row, resolved, source_key)
-                rule = find_matching_rule(mapping_rules, leaf_id, name)
+                rule = None
 
-                if rule is not None:
+                if by_name is not None:
+                    if name not in by_name:
+                        missing += 1  # counted, not logged one by one: there may be thousands
+                        continue
+                    central_id, central_level = by_name[name]
+                elif (rule := find_matching_rule(mapping_rules, leaf_id, name)) is not None:
+                    parent = self._resolve_parent(row, resolved, source_key)
                     central_id, central_level = self._place_mapped_org_unit(
                         cur, rule, row, parent
                     )
                 else:
+                    parent = self._resolve_parent(row, resolved, source_key)
                     central_id, central_level = self._place_leaf_org_unit(
                         cur, row, parent
                     )
@@ -583,12 +610,48 @@ class BaseImportVersion:
                     f' by rule {rule.describe()}' if rule else '',
                 )
 
+        # Warn when no data loads: none of the org units with data was found.
+        if not self.can_create_org_units and data_ids and not data_ids & resolved.keys():
+            self.warnings.append(
+                f'None of the {len(data_ids)} org unit(s) with data in orgunit.csv was found '
+                'in the central node, so no data was imported (can_create_org_units: no)'
+            )
         log.info(
-            '  Merged %d org unit(s) for source_key=%s',
+            '  Merged %d org unit(s) for source_key=%s%s',
             len(resolved),
             source_key,
+            '' if self.can_create_org_units else f'; skipped {missing} not in the central node',
         )
         return {leaf_id: unit.central_id for leaf_id, unit in resolved.items()}
+
+    @staticmethod
+    def _check_names_unique(org_rows: list[dict]) -> None:
+        """Stop the import when orgunit.csv repeats a name.
+
+        A can_create_org_units: no source finds org units by name, so a repeated
+        name would put two org units' data on one central org unit.
+        """
+        counts = Counter(row['name'] for row in org_rows)
+        # Blank names match nothing and are skipped, so they are not duplicates.
+        repeated = sorted(name for name, count in counts.items() if name and count > 1)
+        if repeated:
+            raise ValueError(
+                f'orgunit.csv has duplicate org unit names: {", ".join(repeated[:5])}'
+                + (f' (+{len(repeated) - 5} more)' if len(repeated) > 5 else '')
+                + '. With can_create_org_units: no each name may appear only once'
+            )
+
+    @staticmethod
+    def _central_org_units_by_name(cur, names: set[str]) -> dict[str, tuple[int, int]]:
+        """{name: (central id, level)} for the central org units with these names.
+
+        One query for the whole zip.  Names match exactly, letter case included.
+        """
+        cur.execute(
+            'SELECT name, id, level FROM heart360tk_schema.org_units WHERE name = ANY(%s)',
+            (sorted(names),),
+        )
+        return {name: (central_id, level) for name, central_id, level in cur.fetchall()}
 
     def _get_table_columns(self, conn, table_name: str) -> list[str]:
         with conn.cursor() as cur:
