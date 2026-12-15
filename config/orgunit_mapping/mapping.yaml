@@ -121,7 +121,14 @@ screening_indicators:
 # --- Leaf node: eligible_population_and_prevalence ---------------------------------------------------
 # Same idea as screening_indicators: each unit joins the level 2 unit of the
 # same name under Region 1.
+# can_create_org_units: no -> this source does not create org units.
+# It only loads data for org units that already exist, and finds them by name.
+# Its mapping rules below are ignored.
+# It is imported after the other sources. District 1 and District 2 already
+# exist (made by screening_indicators), so their data loads. District 3 does
+# not exist, so it is skipped and shown in the import log.
 eligible_population_and_prevalence:
+  can_create_org_units: no
   mappings:
     - sourceOrgUnitId: "3171"
       targetOrgUnitName: "District 1"
@@ -189,6 +196,22 @@ eligible_population_and_prevalence:
 #     same central unit when they send DIFFERENT indicators for it. Sending
 #     an indicator the unit already has from the other leaf stops the import
 #     with a "Duplicate indicator" error.
+#
+# STOPPING A SOURCE FROM CREATING ORG UNITS:
+#   - Every source may create org units. To stop one, add to its block:
+#       can_create_org_units: no
+#     A source with no mapping rules needs only that line under its source_key.
+#   - Write yes or no, in any case (No, YES, ...). Any other value stops the
+#     import with "Invalid mapping rule".
+#   - Such a source is imported after all the others, and only into org units
+#     that already exist in the central node. Its other org units, the units
+#     under them, and their data are skipped; the import log names them.
+#   - Its mapping rules still work, but only to find existing org units: they
+#     never create, rename or move one.
+#   - Like every source, it is imported only when its zip or its mapping block
+#     changes; adding, removing or changing can_create_org_units counts as a
+#     mapping change. Org units another source creates later are matched at its
+#     next import, not straight away.
 #
 # RESTRICTED INDICATOR GROUPS:
 #   - restricted_indicator_groups is the only top-level name that is not a

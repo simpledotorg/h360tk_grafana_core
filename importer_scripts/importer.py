@@ -25,6 +25,7 @@ from orgunit_mapping import (
     MappingRule,
     load_indicator_restrictions,
     load_mapping_config,
+    load_sources_without_org_unit_creation,
 )
 
 logging.basicConfig(
@@ -542,10 +543,12 @@ def import_zip_file(
     source_key: str,
     mapping_config: dict[str, list[MappingRule]] | None = None,
     indicator_restrictions: IndicatorRestrictions | None = None,
+    can_create_org_units: bool = True,
 ) -> list[str]:
     """Import one zip; return warnings that did not stop it.
 
     indicator_restrictions (restricted_indicator_groups) apply to version 3 only.
+    can_create_org_units False only matches org units that already exist.
     """
     extract_dir = tempfile.mkdtemp(prefix='h360tk_import_')
     try:
@@ -566,6 +569,7 @@ def import_zip_file(
             )
 
         importer = get_importer(version)
+        importer.can_create_org_units = can_create_org_units
         if hasattr(importer, 'use_indicator_rules'):  # v3
             importer.use_indicator_rules(indicator_restrictions or IndicatorRestrictions())
         if hasattr(importer, 'delete_previous_data'):  # v3 clears only the indicators it carries
@@ -584,6 +588,7 @@ def import_signature(
     mapping_config: dict[str, list[MappingRule]],
     indicator_restrictions: IndicatorRestrictions,
     source_key: str,
+    can_create_org_units: bool = True,
 ) -> str | None:
     """SHA-256 of everything that decides what a zip imports, or None when the
     zip has no content hash (its version always reimports).
@@ -591,7 +596,9 @@ def import_signature(
     Covers the zip content, whether mapping.yaml has any rules (it sets the
     review note), this source's own rules, and the restricted indicators this
     source may not send.  Hashed, so the stored value stays 64 characters however
-    many rules or restricted indicators there are.
+    many rules or restricted indicators there are.  can_create_org_units: no is
+    a mapping change too, so setting or removing it imports the source again; it
+    is added only when set, so the signatures of other sources stay as they were.
     """
     if content_hash is None:
         return None
@@ -601,6 +608,8 @@ def import_signature(
         [rule.describe() for rule in mapping_config.get(source_key, [])],
         sorted(indicator_restrictions.forbidden_for(source_key)),
     ]
+    if not can_create_org_units:
+        parts.append('can_create_org_units: no')
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -652,11 +661,13 @@ def run_import():
         mapping_config = {}
         mapping_is_empty = True
         indicator_restrictions = IndicatorRestrictions()
+        no_create_keys: frozenset[str] = frozenset()
         try:
             with infrastructure_layer(SOURCE_MAPPING_FILE):
                 mapping_config = load_mapping_config()
                 mapping_is_empty = len(mapping_config) == 0
                 indicator_restrictions = load_indicator_restrictions()
+                no_create_keys = load_sources_without_org_unit_creation()
         except Exception as e:
             from orgunit_mapping import OrgUnitMappingError
             if isinstance(e, OrgUnitMappingError) or (hasattr(e, 'layer') and isinstance(e.__cause__, OrgUnitMappingError)):
@@ -745,8 +756,10 @@ def run_import():
         # A source is imported again only when its zip content, indicators or mapping rules
         # differ from what its last import saved. A zip without a signature always imports.
         signatures = {}
+        zip_source_keys = {}
         for zip_name, local_zip_path in valid_zips:
             source_key = read_zip_source_key(local_zip_path)
+            zip_source_keys[zip_name] = source_key
             try:
                 content_hash = zip_content_hash(metadata_version(read_zip_metadata(local_zip_path)), local_zip_path)
             except Exception as e:
@@ -754,7 +767,8 @@ def run_import():
                 log.warning('  Could not hash %s (it will be imported): %s', zip_name, e)
                 content_hash = None
             signatures[source_key] = import_signature(
-                content_hash, mapping_config, indicator_restrictions, source_key
+                content_hash, mapping_config, indicator_restrictions, source_key,
+                source_key not in no_create_keys,
             )
         saved_signatures = get_saved_signatures()
         changed_keys = {
@@ -764,6 +778,10 @@ def run_import():
         if not changed_keys:
             log.info('Zip contents and mapping unchanged since the last import — nothing to import.')
             return
+
+        # Sources that create org units go first, so a source that may not can match
+        # the org units they create in the same run.
+        valid_zips.sort(key=lambda zip_entry: zip_source_keys[zip_entry[0]] in no_create_keys)
 
         # A zip with no signature (its version never skips, or it could not be hashed)
         # is imported every run; it is not a changed zip.
@@ -809,6 +827,7 @@ def run_import():
                     source_key,
                     mapping_config,
                     indicator_restrictions,
+                    source_key not in no_create_keys,
                 )
                 conn.commit()
 

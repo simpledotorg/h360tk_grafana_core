@@ -16,6 +16,10 @@ its existing behaviour.
 Top-level keys in RESERVED_KEYS are settings, not source keys.
 ``restricted_indicator_groups`` (import version 3) names groups of indicators
 that only the listed sources may send — see load_indicator_restrictions.
+
+A source block may set ``can_create_org_units: no``: that source is imported
+last, creates no org units and finds each of its org units by name alone; its
+mapping rules, if any, are ignored — see load_sources_without_org_unit_creation.
 """
 
 import logging
@@ -37,6 +41,9 @@ NAME_SELECTOR = 'sourceOrgUnitName'
 TARGET_ID = 'targetOrgUnitId'
 TARGET_NAME = 'targetOrgUnitName'
 TARGET_HIERARCHY = 'targetOrgUnitHierarchy'
+MAPPINGS = 'mappings'
+CAN_CREATE_ORG_UNITS = 'can_create_org_units'
+SOURCE_BLOCK_KEYS = frozenset({MAPPINGS, CAN_CREATE_ORG_UNITS})
 
 RESTRICTED_GROUPS = 'restricted_indicator_groups'
 GROUP_INDICATORS = 'indicators'
@@ -178,14 +185,7 @@ def load_indicator_restrictions(path: str | None = None) -> IndicatorRestriction
     including an indicator listed in more than one group.
     """
     path = path or MAPPING_PATH
-    if not os.path.isfile(path):
-        return IndicatorRestrictions()
-    with open(path, 'r', encoding='utf-8') as mapping_file:
-        try:
-            raw = yaml.safe_load(mapping_file)
-        except yaml.YAMLError as e:
-            raise OrgUnitMappingError(f'{path} is not valid YAML: {e}') from e
-
+    raw = _read_mapping_file(path)
     raw_groups = raw.get(RESTRICTED_GROUPS) if isinstance(raw, dict) else None
     if raw_groups is None:
         return IndicatorRestrictions()
@@ -220,6 +220,55 @@ def load_indicator_restrictions(path: str | None = None) -> IndicatorRestriction
             ),
         )
     return IndicatorRestrictions(tuple(groups))
+
+
+def load_sources_without_org_unit_creation(path: str | None = None) -> frozenset[str]:
+    """Source keys whose block sets ``can_create_org_units: no``.
+
+    Every other source may create org units.  The flag is checked by
+    load_mapping_config, which runs first.
+    """
+    path = path or MAPPING_PATH
+    raw = _read_mapping_file(path)
+    if not isinstance(raw, dict):
+        return frozenset()
+    sources = frozenset(
+        str(source_key)
+        for source_key, block in raw.items()
+        if str(source_key) not in RESERVED_KEYS
+        and isinstance(block, dict)
+        and not _can_create_org_units(block, f'{path}: {source_key}')
+    )
+    if sources:
+        log.info(
+            'Sources that may not create org units (imported last): %s',
+            ', '.join(sorted(sources)),
+        )
+    return sources
+
+
+def _can_create_org_units(block: dict, where: str) -> bool:
+    """The source block's can_create_org_units flag; yes when it is left out.
+
+    yes or no in any letter case, with or without quotes.
+    """
+    value = block.get(CAN_CREATE_ORG_UNITS, True)
+    if isinstance(value, str):
+        value = {'yes': True, 'no': False}.get(value.strip().lower(), value)
+    if not isinstance(value, bool):
+        raise OrgUnitMappingError(f'{where}.{CAN_CREATE_ORG_UNITS} must be yes or no, not {value!r}')
+    return value
+
+
+def _read_mapping_file(path: str):
+    """The parsed YAML, or None when the file is missing."""
+    if not os.path.isfile(path):
+        return None
+    with open(path, 'r', encoding='utf-8') as mapping_file:
+        try:
+            return yaml.safe_load(mapping_file)
+        except yaml.YAMLError as e:
+            raise OrgUnitMappingError(f'{path} is not valid YAML: {e}') from e
 
 
 def _parse_group(name: str, block, where: str) -> IndicatorGroup:
@@ -283,10 +332,26 @@ def _parse_rules(path: str, source_key: str, block) -> list[MappingRule]:
         raise OrgUnitMappingError(
             f"{path}: '{source_key}' must be a mapping containing a 'mappings' list"
         )
+    unknown = sorted(map(str, set(block) - SOURCE_BLOCK_KEYS))
+    if unknown:
+        # A misspelt can_create_org_units would otherwise leave the source creating org units.
+        raise OrgUnitMappingError(
+            f"{path}: '{source_key}' has unknown key(s) {', '.join(unknown)} — only "
+            f"{MAPPINGS} and {CAN_CREATE_ORG_UNITS} are allowed"
+        )
+    can_create = _can_create_org_units(block, f'{path}: {source_key}')
 
-    raw_rules = block.get('mappings') or []
+    raw_rules = block.get(MAPPINGS) or []
     if not isinstance(raw_rules, list):
         raise OrgUnitMappingError(f"{path}: '{source_key}.mappings' must be a list")
+    if raw_rules and not can_create:
+        # Checked like any other rules, so a broken one is still reported, but not used:
+        # this source finds its org units by name.
+        log.info(
+            "Ignoring %d mapping rule(s) of '%s': it has %s: no, so its org units are "
+            'found by name',
+            len(raw_rules), source_key, CAN_CREATE_ORG_UNITS,
+        )
 
     where = f'{path}: {source_key}.mappings'
     rules = [
