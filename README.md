@@ -12,8 +12,8 @@ New to the project? Start with [ARCHITECTURE.md](ARCHITECTURE.md) for an overvie
 - [What this repository is](#what-this-repository-is)
 - [What's inside](#whats-inside)
 - [Docker images and versions](#docker-images-and-versions)
-- [Run it locally for development](#run-it-locally-for-development)
-- [How it works](#how-it-works)
+- [Development](#development)
+- [HEARTS360 workflow](#hearts360-workflow)
 - [Leaf Node and Central Node](#leaf-node-and-central-node)
 - [Configuration](#configuration)
 - [User access and admin dashboards](#user-access-and-admin-dashboards)
@@ -22,30 +22,9 @@ New to the project? Start with [ARCHITECTURE.md](ARCHITECTURE.md) for an overvie
 
 ## What the HEARTS360 Toolkit is
 
-The HEARTS360 Toolkit is an open-source dashboard for hypertension and diabetes care. It reads the patient list exported from an electronic health record (EHR) and turns it into dashboards that show:
+The HEARTS360 Toolkit is an open-source dashboard for hypertension and diabetes care. It takes the patient list exported from an electronic health record (EHR) and shows the [WHO HEARTS](https://www.who.int/publications/i/item/9789241511377) indicators for a facility, district, region or country.
 
-- **Hypertension:** how many patients are under care and how many have their blood pressure under control.
-- **Diabetes:** how many patients have their blood sugar under control.
-- **Overdue patients:** a list of patients who missed a follow-up visit, so staff can call them back.
-
-Dashboards can be viewed for one facility or for a whole district, region or country.
-
-HEARTS is the [World Health Organization's package](https://www.who.int/publications/i/item/9789241511377) for managing hypertension and diabetes in primary care. The **HEARTS indicators** are its standard measures, such as patients under care, blood pressure control and missed visits.
-
-**Who it is for**
-
-- Health programmes and EHR vendors that have patient data but no dashboard for the HEARTS indicators.
-- Facility and district health teams that track hypertension and diabetes care.
-- National or state teams that want one dashboard combining data from several EHRs.
-
-**Main use cases**
-
-| Use case | What happens |
-| --- | --- |
-| Routine monitoring | Facility staff upload their monthly patient list as a CSV or Excel file. The dashboards update and show trends, control rates and patients who need follow-up. |
-| Dashboard validation | Staff upload a line list and compare the charts with their EHR's own reports to find data entry errors. |
-| District oversight | Every facility uploads its data. The district team sees all facilities together without needing access to each one. |
-| National dashboard | Several toolkits send their summary numbers (never patient records) to one Central Node that shows the whole country. |
+For more details, see [What is the HEARTS360 Toolkit](https://rtsl.atlassian.net/wiki/x/AoCxEQ) on Confluence.
 
 ## What this repository is
 
@@ -197,7 +176,7 @@ docker exec postgres psql -U heart360tk_root -d heart360tk_database -v ON_ERROR_
 
 It succeeded only if the last line is `COMMIT`. When you skip versions, run each migration in order. A **new** installation needs no migration: its database is created at the current version.
 
-## Run it locally for development
+## Development
 
 This repository's `docker-compose.yml` builds the images from the local code so you can develop and test changes. It is **not** used for deployment. To install a real Leaf Node or Central Node, use its repository and follow [Install a Leaf Node](https://hearts360.org/toolkit/docs/install/leaf-node/) or [Set up a Central Node](https://hearts360.org/toolkit/docs/install/central-node/) instead.
 
@@ -263,7 +242,7 @@ docker compose up -d --build # rebuild after pulling new code
 
 > This compose file keeps the database inside the container. `docker compose down` deletes it, and the next start begins with an empty database. The Leaf Node and Central Node repositories keep the database in a `.database/` folder on the host.
 
-## How it works
+## HEARTS360 workflow
 
 ```mermaid
 flowchart LR
@@ -372,5 +351,5 @@ Each Leaf Node and Central Node repository sets these in its `.env` file. The de
 
 **Other guides**
 
-- [Branding](docs/branding-guide.md): change the logo, tab icon and login title.
+- Branding (see [docs/branding-guide.md](docs/branding-guide.md) to customize your toolkit's branding)
 - [Troubleshooting](https://hearts360.org/toolkit/docs/fix/): file errors, admin errors and missing numbers.
