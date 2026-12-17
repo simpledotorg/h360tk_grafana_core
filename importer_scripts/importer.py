@@ -197,6 +197,7 @@ def update_import_source_control(source_key, data_status, review_note=None):
                         ON CONFLICT (source_key) DO UPDATE SET
                             data_status = EXCLUDED.data_status,
                             review_note = EXCLUDED.review_note
+                        WHERE EXCLUDED.data_status = 'data_loaded'  -- a failure keeps an existing source's status and note
                         """,
                         (source_key, data_status, review_note),
                     )
@@ -784,6 +785,8 @@ def run_import():
                 # Nothing was loaded by a signature-aware import (first run, after a purge
                 # everything, or after an upgrade): start from empty tables.
                 BaseImportVersion.truncate_reporting_tables(conn)
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE heart360tk_reporting.import_source_control SET data_status = 'no_data'")
                 conn.commit()
 
         imported_count = 0
