@@ -91,6 +91,11 @@ class BaseImportVersion:
         from import_versions import all_reporting_tables
 
         with conn.cursor() as cur:
+            # Whole rows are replaced: the source no longer lists what it sent.
+            cur.execute(
+                'DELETE FROM heart360tk_reporting.import_source_indicator WHERE source_key = %s',
+                (source_key,),
+            )
             cur.execute(
                 'SELECT DISTINCT central_org_unit_id '
                 'FROM heart360tk_reporting.import_facility_mapping WHERE leaf_node_key = %s',
@@ -129,6 +134,8 @@ class BaseImportVersion:
                     )
                 )
                 log.info('  Truncated heart360tk_reporting.%s', table_name)
+            # The data is gone, so is the record of which source sent what.
+            cur.execute('TRUNCATE TABLE heart360tk_reporting.import_source_indicator')
 
     def import_zip(
         self,

@@ -91,6 +91,19 @@ class ImportVersion3(ImportVersion2):
             self.warnings = [w for w in self.warnings if not w.startswith('No indicator data')]
         # After the values are written, in the same transaction: a conflict rolls them back.
         self._check_indicator_levels(conn, metadata.get('source_key', ''))
+        self._record_sent_indicators(conn, metadata.get('source_key', ''))
+
+    def _record_sent_indicators(self, conn, source_key: str) -> None:
+        """Add this zip's indicators to the ones the source has sent, so a later
+        re-import or purge clears only those (import_source_indicator)."""
+        sent = [(table, column) for table, columns in self._own_columns.items() for column in columns]
+        sent += [(EXTRA_TABLE, key) for key in self._own_metric_keys]
+        with conn.cursor() as cur:
+            cur.executemany(
+                'INSERT INTO heart360tk_reporting.import_source_indicator (source_key, table_name, column_name) '
+                'VALUES (%s, %s, %s) ON CONFLICT DO NOTHING',
+                [(source_key, table, column) for table, column in sent],
+            )
 
     def _check_indicator_levels(self, conn, source_key: str) -> None:
         """Refuse an indicator_metrics key with values at two levels of one branch.
@@ -330,6 +343,17 @@ class ImportVersion3(ImportVersion2):
             if not org_unit_ids:
                 return
 
+            # Reporting columns this source sent before.  Only those are cleared: a
+            # newly listed column may hold another source's values on a shared org
+            # unit, which must stay so the import reports the duplicate indicator.
+            # None recorded (imported before this was kept): every listed column.
+            cur.execute(
+                'SELECT table_name, column_name FROM heart360tk_reporting.import_source_indicator '
+                'WHERE source_key = %s',
+                (source_key,),
+            )
+            sent_before = set(cur.fetchall())
+
             table_columns = {t: self._get_table_columns(conn, t) for t in self.REPORTING_TABLES}
             catalog, shared = self._indicator_catalog(table_columns)
             by_table: dict[str, set[str]] = {}
@@ -340,7 +364,7 @@ class ImportVersion3(ImportVersion2):
                     table, column = self._resolve_indicator(key, catalog, shared)
                 except ValueError:
                     continue  # the import reports an unknown key with its lines
-                if table != EXTRA_TABLE:
+                if table != EXTRA_TABLE and (not sent_before or (table, column) in sent_before):
                     by_table.setdefault(table, set()).add(column)
 
             for table, columns in by_table.items():
